@@ -895,10 +895,10 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       }).join('') + '</div>';
   }
   function vReport() {
-    var seg = '<div class="chips" style="margin-bottom:12px">' + [['dash', 'Dashboard'], ['sum', 'Statement'], ['route', 'Route'], ['exp', 'Expense'], ['backup', 'Backup']].map(function (f) {
+    var seg = '<div class="chips" style="margin-bottom:12px">' + [['dash', 'Dashboard'], ['sum', 'Statement'], ['profit', 'Profit'], ['route', 'Route'], ['exp', 'Expense'], ['backup', 'Backup']].map(function (f) {
       return '<button class="filter" data-act="rsub" data-s="' + f[0] + '" aria-pressed="' + (S.rsub === f[0]) + '">' + f[1] + '</button>';
     }).join('') + '</div>';
-    var body = S.rsub === 'dash' ? vDash() : S.rsub === 'backup' ? vBackup() : rangeBar() + (S.rsub === 'exp' ? vExp() : S.rsub === 'route' ? vRouteReport() : vSum());
+    var body = S.rsub === 'dash' ? vDash() : S.rsub === 'backup' ? vBackup() : rangeBar() + (S.rsub === 'profit' ? vProfit() : S.rsub === 'exp' ? vExp() : S.rsub === 'route' ? vRouteReport() : vSum());
     return '<h1 class="page-title" style="margin-bottom:10px">Report</h1>' + seg + body;
   }
 
@@ -956,6 +956,109 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     h += '<div class="sec"><h2>To keep this report</h2></div><div class="two"><button class="btn primary" data-act="export" data-kind="range">Report (CSV)</button><button class="btn" data-act="export" data-kind="rentries">Entries (CSV)</button></div>';
     h += '<div class="two"><button class="btn" data-act="export" data-kind="rexpenses">Expenses (CSV)</button><button class="btn" data-act="export" data-kind="all">Full data backup</button></div>';
     h += '<p class="muted sm">CSV The file can be opened in Excel / Google Sheets. Change the dates above to get that period’s report.</p>';
+    return h;
+  }
+
+  /* ---- profit report (owner only: Report tab is owner only) ---- */
+  function profitAgg() {
+    var A = rangeAgg(), P = { by: {}, items: {}, t: { sale: 0, ret: 0, cost: 0, sc: 0, pc: 0, exp: A.exT }, noLines: 0, noCost: {} };
+    var B = function (k) { return P.by[k] || (P.by[k] = { net: 0, cost: 0, comm: 0, exp: 0 }); };
+    P.routes = {}; P.shops = {}; P.staff = {}; P.wd = {}; P.retShop = {}; P.retItem = {}; P.saleShop = {};
+    var STF = function (k) { return P.staff[k] || (P.staff[k] = { net: 0, cost: 0, sc: 0, pc: 0, n: 0 }); };
+    var WD = function (k) { return P.wd[k] || (P.wd[k] = { net: 0, cost: 0, comm: 0, exp: 0 }); };
+    var RT = function (k) { return P.routes[k] || (P.routes[k] = { net: 0, cost: 0, comm: 0, exp: 0 }); };
+    var SHP = function (k) { return P.shops[k] || (P.shops[k] = { net: 0, cost: 0, comm: 0 }); };
+    var IT = function (k) { return P.items[k] || (P.items[k] = { q: 0, net: 0, cost: 0, comm: 0 }); };
+    A.es.forEach(function (e) {
+      if (e.type !== 'sale' && e.type !== 'return') return;
+      var sign = e.type === 'sale' ? 1 : -1, ls = e.lines || [], k = A.monthly ? e.date.slice(0, 7) : e.date;
+      if (!ls.length) { if (e.type === 'sale') P.noLines += Number(e.amount) || 0; return; }
+      ls.forEach(function (l) {
+        var it = itemById(l.i), q = Number(l.q) || 0, rev = q * (Number(l.p) || 0), cost = it ? (Number(it.cost) || 0) * q : 0,
+          sc = (l.c != null ? Number(l.c) || 0 : (it ? Number(it.scomm) || 0 : 0)) * q, pc = it ? (Number(it.pcomm) || 0) * q : 0;
+        if (it && !(Number(it.cost) > 0)) P.noCost[it.id] = 1;
+        if (sign > 0) P.t.sale += rev; else P.t.ret += rev;
+        P.t.cost += sign * cost; P.t.sc += sign * sc; P.t.pc += sign * pc;
+        var b = B(k), o = IT(l.i);
+        b.net += sign * rev; b.cost += sign * cost; b.comm += sign * (sc + pc);
+        var shp = shopById(e.shopId), rid = e.routeId || (shp && shp.routeId) || '', r = RT(rid), sp = SHP(e.shopId);
+        var stf = STF(e.staffId || ''), wd = WD(parse(e.date).getDay()); stf.net += sign * rev; stf.cost += sign * cost; stf.sc += sign * sc; stf.pc += sign * pc;
+        wd.net += sign * rev; wd.cost += sign * cost; wd.comm += sign * (sc + pc);
+        if (sign > 0) P.saleShop[e.shopId] = (P.saleShop[e.shopId] || 0) + rev; else { P.retShop[e.shopId] = (P.retShop[e.shopId] || 0) + rev; P.retItem[l.i] = (P.retItem[l.i] || 0) + rev; }
+        r.net += sign * rev; r.cost += sign * cost; r.comm += sign * (sc + pc); sp.net += sign * rev; sp.cost += sign * cost; sp.comm += sign * (sc + pc);
+        o.q += sign * q; o.net += sign * rev; o.cost += sign * cost; o.comm += sign * (sc + pc);
+      });
+    });
+    A.ex.forEach(function (x) { B(A.monthly ? x.date.slice(0, 7) : x.date).exp += Number(x.amount) || 0; RT(x.routeId || '').exp += Number(x.amount) || 0; WD(parse(x.date).getDay()).exp += Number(x.amount) || 0; });
+    P.A = A; P.keys = Object.keys(P.by).sort();
+    P.net = P.t.sale - P.t.ret; P.profit = P.net - P.t.cost - P.t.sc - P.t.pc - P.t.exp;
+    return P;
+  }
+  function pf(v) { return (v < -0.004 ? '−' : '') + fmt(Math.abs(v)); }
+  function vProfit() {
+    if (!OWNER) return '<div class="empty">Only the owner can see profit.</div>';
+    var P = profitAgg(), t = P.t, nc = Object.keys(P.noCost).length;
+    var h = '<div class="muted sm" style="margin-bottom:8px">' + esc(fdate(S.from)) + ' To ' + esc(fdate(S.to)) + '</div>';
+    h += '<div class="net ' + (P.profit < 0 ? 'neg' : 'pos') + '"><span>Profit<br><span class="muted sm">Net sale − cost − commission − expense</span></span><b class="num">' + pf(P.profit) + '</b></div>';
+    var row = function (label, v, cls) { return '<tr' + (cls ? ' style="font-weight:700"' : '') + '><td>' + label + '</td><td class="n">' + v + '</td></tr>'; };
+    h += '<div class="tablewrap"><table><tbody>' + row('Sale (items)', fmt(t.sale)) + row('− Return', pf(t.ret)) + row('Net sale', fmt(P.net), 1) +
+      row('− Making / purchase cost', pf(t.cost)) + row('− Sales commission', pf(t.sc)) + row('− Production commission', pf(t.pc)) + row('− Expense', pf(t.exp)) + row('Profit', pf(P.profit), 1) + '</tbody></table></div>';
+    var L = [];
+    Object.keys(P.items).forEach(function (k) { var o = P.items[k], pr = o.net - o.cost - o.comm; if (pr < -0.004) L.push('Product · ' + itemName(k) + ' · −' + fmt(pr)); });
+    Object.keys(P.shops).forEach(function (k) { var o = P.shops[k], pr = o.net - o.cost - o.comm; if (pr < -0.004) { var sh = shopById(k); L.push('Shop · ' + (sh ? sh.name : '(deleted shop)') + ' · −' + fmt(pr)); } });
+    Object.keys(P.routes).forEach(function (k) { var o = P.routes[k], pr = o.net - o.cost - o.comm - o.exp; if (pr < -0.004) L.push('Route · ' + (k ? routeName(k) : 'No route') + ' · −' + fmt(pr)); });
+    if (L.length) h += '<div class="banner" style="margin-top:10px"><b>Losing money</b><br>' + L.map(esc).join('<br>') + '</div>';
+    if (nc) h += '<p class="muted sm">⚠ ' + nc + ' sold item(s) have no purchase / making price set, so their cost is counted as 0 and profit looks higher. Set it in Stock → item.</p>';
+    if (P.noLines > 0) h += '<p class="muted sm">⚠ ' + fmt(P.noLines) + ' of sale was entered without items, so its cost is unknown and it is not in this profit.</p>';
+    h += '<p class="muted sm">Cost = item price you set (bought / produced). Commissions are per piece as set on each item. Stock purchases are not counted again as expense.</p>';
+    var rows = P.keys.map(function (k) {
+      var b = P.by[k], pr = b.net - b.cost - b.comm - b.exp;
+      return '<tr><td>' + esc(keyLabel(P.A, k)) + '</td><td class="n">' + qf(b.net) + '</td><td class="n">' + qf(b.cost) + '</td><td class="n">' + qf(b.comm) + '</td><td class="n">' + qf(b.exp) + '</td><td class="n" style="font-weight:700;color:' + (pr < 0 ? 'var(--due)' : 'var(--accent)') + '">' + (pr < 0 ? '−' : '') + qf(Math.abs(pr)) + '</td></tr>';
+    });
+    h += '<div class="sec"><h2>' + (P.A.monthly ? 'By month' : 'By day') + '</h2></div>';
+    h += rows.length ? '<div class="tablewrap"><table><thead><tr><th>' + (P.A.monthly ? 'Month' : 'Day') + '</th><th class="n">Net sale</th><th class="n">Cost</th><th class="n">Comm.</th><th class="n">Expense</th><th class="n">Profit</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<div class="empty">No sales in this period.</div>';
+    var rk = Object.keys(P.routes).sort(function (a, b) { var x = P.routes[a], y = P.routes[b]; return (y.net - y.cost - y.comm - y.exp) - (x.net - x.cost - x.comm - x.exp); });
+    h += '<div class="sec"><h2>Profit by route</h2></div>';
+    h += rk.length ? '<div class="tablewrap"><table><thead><tr><th>Route</th><th class="n">Net sale</th><th class="n">Cost + comm.</th><th class="n">Expense</th><th class="n">Profit</th></tr></thead><tbody>' + rk.map(function (k) {
+      var o = P.routes[k], pr = o.net - o.cost - o.comm - o.exp;
+      return '<tr><td>' + esc(k ? routeName(k) : 'No route') + '</td><td class="n">' + qf(o.net) + '</td><td class="n">' + qf(o.cost + o.comm) + '</td><td class="n">' + qf(o.exp) + '</td><td class="n" style="font-weight:700;color:' + (pr < 0 ? 'var(--due)' : 'var(--accent)') + '">' + (pr < 0 ? '−' : '') + qf(Math.abs(pr)) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty">No sales in this period.</div>';
+    var hk = Object.keys(P.shops).sort(function (a, b) { var x = P.shops[a], y = P.shops[b]; return (y.net - y.cost - y.comm) - (x.net - x.cost - x.comm); });
+    h += '<div class="sec"><h2>Profit by shop</h2></div>';
+    h += hk.length ? '<div class="tablewrap"><table><thead><tr><th>Shop</th><th class="n">Net sale</th><th class="n">Profit</th></tr></thead><tbody>' + hk.map(function (k) {
+      var o = P.shops[k], pr = o.net - o.cost - o.comm, sh = shopById(k);
+      return '<tr><td>' + esc(sh ? sh.name : '(deleted shop)') + '</td><td class="n">' + qf(o.net) + '</td><td class="n">' + (pr < 0 ? '−' : '') + qf(Math.abs(pr)) + '</td></tr>';
+    }).join('') + '</tbody></table></div><p class="muted sm">Shop profit is before expenses. Route profit includes that route’s expenses.</p>' : '<div class="empty">No sales in this period.</div>';
+    var mg = function (pr, net) { return net > 0 ? Math.round(pr / net * 100) + '%' : '–'; };
+    /* staff */
+    var sk = Object.keys(P.staff).sort(function (a, b) { var x = P.staff[a], y = P.staff[b]; return (y.net - y.cost - y.sc - y.pc) - (x.net - x.cost - x.sc - x.pc); });
+    h += '<div class="sec"><h2>Profit by staff</h2></div>';
+    h += sk.length ? '<div class="tablewrap"><table><thead><tr><th>Staff</th><th class="n">Net sale</th><th class="n">Sales comm.</th><th class="n">Profit</th><th class="n">Margin</th></tr></thead><tbody>' + sk.map(function (k) {
+      var o = P.staff[k], pr = o.net - o.cost - o.sc - o.pc;
+      return '<tr><td>' + esc(k ? staffName(k) : 'Not set') + '</td><td class="n">' + qf(o.net) + '</td><td class="n">' + qf(o.sc) + '</td><td class="n">' + (pr < 0 ? '−' : '') + qf(Math.abs(pr)) + '</td><td class="n">' + mg(pr, o.net) + '</td></tr>';
+    }).join('') + '</tbody></table></div><p class="muted sm">Staff profit = their net sale − cost − commissions, before expenses.</p>' : '<div class="empty">No sales in this period.</div>';
+    /* weekday */
+    var wk = Object.keys(P.wd).sort(function (a, b) { return a - b; });
+    h += '<div class="sec"><h2>Profit by weekday</h2></div>';
+    h += wk.length ? '<div class="tablewrap"><table><thead><tr><th>Day</th><th class="n">Net sale</th><th class="n">Expense</th><th class="n">Profit</th></tr></thead><tbody>' + wk.map(function (k) {
+      var o = P.wd[k], pr = o.net - o.cost - o.comm - o.exp;
+      return '<tr><td>' + esc(DAYS[k]) + '</td><td class="n">' + qf(o.net) + '</td><td class="n">' + qf(o.exp) + '</td><td class="n">' + (pr < 0 ? '−' : '') + qf(Math.abs(pr)) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty">No sales in this period.</div>';
+    /* returns */
+    var rsk = Object.keys(P.retShop).sort(function (a, b) { return P.retShop[b] - P.retShop[a]; }).slice(0, 8);
+    h += '<div class="sec"><h2>Returns · where money comes back</h2></div>';
+    h += rsk.length ? '<div class="tablewrap"><table><thead><tr><th>Shop</th><th class="n">Sale</th><th class="n">Return</th><th class="n">Return %</th></tr></thead><tbody>' + rsk.map(function (k) {
+      var sh = shopById(k), sale = P.saleShop[k] || 0, rt = P.retShop[k];
+      return '<tr><td>' + esc(sh ? sh.name : '(deleted shop)') + '</td><td class="n">' + qf(sale) + '</td><td class="n">' + qf(rt) + '</td><td class="n">' + (sale > 0 ? Math.round(rt / sale * 100) + '%' : '–') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty">No returns in this period.</div>';
+    var rik = Object.keys(P.retItem).sort(function (a, b) { return P.retItem[b] - P.retItem[a]; }).slice(0, 8);
+    if (rik.length) h += '<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Most returned item</th><th class="n">Return value</th></tr></thead><tbody>' + rik.map(function (k) { return '<tr><td>' + esc(itemName(k)) + '</td><td class="n">' + qf(P.retItem[k]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    var ik = Object.keys(P.items).sort(function (a, b) { var pa = P.items[a], pb = P.items[b]; return (pb.net - pb.cost - pb.comm) - (pa.net - pa.cost - pa.comm); });
+    h += '<div class="sec"><h2>Profit by product</h2></div>';
+    h += ik.length ? '<div class="tablewrap"><table><thead><tr><th>Item</th><th class="n">Sold</th><th class="n">Net sale</th><th class="n">Profit</th><th class="n">Margin</th></tr></thead><tbody>' + ik.map(function (k) {
+      var o = P.items[k], pr = o.net - o.cost - o.comm;
+      return '<tr><td>' + esc(itemName(k)) + '</td><td class="n">' + qf(o.q) + ' ' + esc(unitOf(k)) + '</td><td class="n">' + qf(o.net) + '</td><td class="n">' + (pr < 0 ? '−' : '') + qf(Math.abs(pr)) + '</td><td class="n">' + mg(pr, o.net) + '</td></tr>';
+    }).join('') + '</tbody></table></div><p class="muted sm">Product profit is before the day expenses (expenses are not tied to one product).</p>' : '<div class="empty">No items sold in this period.</div>';
     return h;
   }
 
@@ -1661,7 +1764,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v14.5', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v1.2', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
