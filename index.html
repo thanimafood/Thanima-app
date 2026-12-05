@@ -233,7 +233,7 @@ tr.today td:first-child { color: var(--accent); font-weight: 700; }
 .line select, .line .ac { grid-column: 1 / -1; }
 .ac { position: relative; }
 .ac input { width: 100%; }
-.acl { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; max-height: 260px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); margin-top: 4px; }
+.acl { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; max-height: min(36vh, 260px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); margin-top: 4px; }
 .acl div { padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 15px; display: flex; justify-content: space-between; gap: 10px; }
 .acl div:last-child { border-bottom: 0; }
 .acl div small { color: var(--muted); white-space: nowrap; }
@@ -1952,15 +1952,15 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     el.appendChild(div);
   }
   /* searchable item picker for sale / return lines: matches anywhere in the name */
-  function acFill(inp) {
+  function acFill(inp, all) {
     var box = inp.parentNode.querySelector('.acl'); if (!box) return;
-    var words = String(inp.value || '').toLowerCase().split(/\s+/).filter(Boolean);
-    var list = S.items.slice().sort(byName).filter(function (it) { var n = String(it.name || '').toLowerCase(); return words.every(function (w) { return n.indexOf(w) >= 0; }); }).slice(0, 40);
+    var words = all ? [] : String(inp.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+    var list = S.items.slice().sort(byName).filter(function (it) { var n = String(it.name || '').toLowerCase(); return words.every(function (w) { return n.indexOf(w) >= 0; }); }).slice(0, 80);
     box.innerHTML = list.length ? list.map(function (it) { return '<div data-id="' + esc(it.id) + '"><span>' + esc(it.name) + '</span>' + (Number(it.price) ? '<small>₹' + esc(String(it.price)) + '</small>' : '') + '</div>'; }).join('') : '<div class="none">No item found</div>';
     box.hidden = false;
   }
   function acHideAll() { document.querySelectorAll('.acl').forEach(function (b) { b.hidden = true; }); }
-  document.addEventListener('focusin', function (ev) { var t = ev.target; if (t.classList && t.classList.contains('l_name') && t.tagName === 'INPUT') { acHideAll(); acFill(t); } });
+  document.addEventListener('focusin', function (ev) { var t = ev.target; if (t.classList && t.classList.contains('l_name') && t.tagName === 'INPUT') { acHideAll(); var sel = !!itemByName(t.value); acFill(t, sel || !t.value); if (sel) { try { t.select(); } catch (e) { /* */ } } setTimeout(function () { try { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* */ } }, 250); } });
   document.addEventListener('input', function (ev) { var t = ev.target; if (t.classList && t.classList.contains('l_name') && t.tagName === 'INPUT') acFill(t); });
   document.addEventListener('pointerdown', function (ev) {
     var t = ev.target, d = t.closest && t.closest('.acl div[data-id]');
