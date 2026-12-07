@@ -252,7 +252,7 @@ tr.today td:first-child { color: var(--accent); font-weight: 700; }
 .bfoot .ssum { margin-bottom: 8px; } .bfoot .srow { padding: 1px 0; font-size: 14px; } .bfoot .srow.big { font-size: 18px; }
 .bfoot .btn.primary { min-height: 50px; font-size: 17px; }
 .pcn { grid-column: 1 / -1; font-size: 12px; color: var(--muted); } .l_qty.pcs { border-color: #17692A; }
-.kdone { display: none; } #sheet.typing .bfoot .ssum, #sheet.typing .bfoot .ksave { display: none; } #sheet.typing .bfoot .kdone { display: block; } #sheet.typing .bscroll { padding-bottom: 30vh; }
+.kdone { display: none; } #sheet.typing .bfoot { display: none; } #sheet.typing .bscroll { padding-bottom: 30vh; }
 .line.it { display: grid; grid-template-columns: minmax(0, 1fr) 58px 66px 30px; gap: 6px; align-items: center; margin-bottom: 6px; }
 .line.it .ac { position: relative; min-width: 0; }
 .panel .line.it input { min-height: 44px; padding: 8px 6px; font-size: 16px; width: 100%; text-align: center; }
@@ -1867,7 +1867,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v1.7', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v1.9', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -2051,10 +2051,15 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     el.appendChild(div); return div;
   }
   /* inline item search: type part of the name, tap the match, type the quantity right beside it */
+  /* Malayalam typed letters also find English item names (ഹണി -> Honey): compare consonant skeletons */
+  var ML = { 'ക': 'k', 'ഖ': 'k', 'ഗ': 'g', 'ഘ': 'g', 'ങ': 'n', 'ച': 'ch', 'ഛ': 'ch', 'ജ': 'j', 'ഝ': 'j', 'ഞ': 'n', 'ട': 't', 'ഠ': 't', 'ഡ': 'd', 'ഢ': 'd', 'ണ': 'n', 'ത': 't', 'ഥ': 't', 'ദ': 'd', 'ധ': 'd', 'ന': 'n', 'പ': 'p', 'ഫ': 'p', 'ബ': 'b', 'ഭ': 'b', 'മ': 'm', 'യ': '', 'ര': 'r', 'റ': 'r', 'ല': 'l', 'ള': 'l', 'ഴ': 'l', 'വ': 'v', 'ശ': 's', 'ഷ': 's', 'സ': 's', 'ഹ': 'h', 'ൺ': 'n', 'ൻ': 'n', 'ർ': 'r', 'ൽ': 'l', 'ൾ': 'l', 'ൿ': 'k' };
+  function skelFix(r) { return r.replace(/ph/g, 'p').replace(/sh/g, 's').replace(/x/g, 'ks').replace(/[cq]/g, 'k').replace(/w/g, 'v').replace(/z/g, 's').replace(/f/g, 'p').replace(/[aeiouy]/g, '').replace(/(.)\1+/g, '$1'); }
+  function mlSkel(w) { var r = ''; for (var i = 0; i < w.length; i++) { var c = w.charAt(i); r += ML.hasOwnProperty(c) ? ML[c] : (/[a-z]/.test(c) ? c : ''); } return skelFix(r); }
+  function latSkel(n) { return skelFix(n.replace(/[^a-z]/g, '')); }
   function acFill(inp, all) {
     var box = inp.parentNode.querySelector('.acl'); if (!box) return;
     var words = all ? [] : String(inp.value || '').toLowerCase().split(/\s+/).filter(Boolean);
-    var list = S.items.slice().sort(byName).filter(function (it) { var n = String(it.name || '').toLowerCase(); return words.every(function (w) { return n.indexOf(w) >= 0; }); }).slice(0, 60);
+    var list = S.items.slice().sort(byName).filter(function (it) { var n = String(it.name || '').toLowerCase(), sn = null; return words.every(function (w) { if (n.indexOf(w) >= 0) return true; if (!/[\u0D00-\u0D7F]/.test(w)) return false; var k = mlSkel(w); if (!k) return false; if (sn === null) sn = latSkel(n); return sn.indexOf(k) >= 0; }); }).slice(0, 60);
     box.innerHTML = list.length ? list.map(function (it) { return '<div data-id="' + esc(it.id) + '"><span>' + esc(it.name) + '</span>' + (Number(it.price) ? '<small>₹' + esc(String(it.price)) + '</small>' : '') + '</div>'; }).join('') : '<div class="none">No item found</div>';
     box.hidden = false;
     if (inp.closest('#scForm')) {
@@ -2066,9 +2071,9 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function acHideAll() { document.querySelectorAll('.acl').forEach(function (b) { b.hidden = true; }); }
   document.addEventListener('focusin', function (ev) {
     var t = ev.target; if (!(t.classList && t.classList.contains('l_name'))) return;
-    acHideAll(); var sel = !!itemByName(t.value); acFill(t, sel || !t.value); if (sel) { try { t.select(); } catch (e) { /* */ } }
+    acHideAll(); if (itemByName(t.value)) { try { t.select(); } catch (e) { /* */ } }
     setTimeout(function () { var r = t.closest('.line'); if (r && r.scrollIntoView) { try { r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* */ } } }, 200);
-    setTimeout(function () { if (document.activeElement === t) acFill(t, !!itemByName(t.value) || !t.value); }, 650);
+    setTimeout(function () { if (document.activeElement === t && t.value.trim() && !itemByName(t.value)) acFill(t); }, 650);
   });
   document.addEventListener('focusout', function (ev) { var t = ev.target; if (t.classList && t.classList.contains('l_name')) { t.classList.toggle('nomatch', !!t.value.trim() && !itemByName(t.value)); var rw = t.closest('.line'); if (rw) { scRetHint(rw, itemByName(t.value)); scUpdate(); } } });
   document.addEventListener('input', function (ev) { var t = ev.target; if (t.classList && t.classList.contains('l_name')) { acFill(t); t.classList.remove('nomatch'); } });
@@ -2151,7 +2156,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
         h += '<input id="sc_note" type="text" placeholder="Note" style="margin-top:8px"></details>';
     h += '<div class="two" style="margin-top:14px"><button type="button" class="btn' + (x.nobuy ? ' nb-on' : '') + '" data-act="nobuy2" data-shop="' + sid + '">' + (x.nobuy ? tx('Did not buy') + ' ✕' : tx('Did not buy')) + '</button><button type="button" class="btn" data-act="ask" data-shop="' + sid + '">Ask for order</button></div>' +
       '<button type="button" class="btn block" style="margin-top:8px" data-act="open-shop" data-id="' + sid + '">Full shop page</button><div style="height:12px"></div></div>';
-    h += '<div class="bfoot"><button type="button" class="btn primary block kdone" data-act="kdone">Done ✓</button><div id="sc_tot" class="ssum"></div><button type="submit" class="btn primary block ksave">' + tx('Save entry') + '</button></div></form>';
+    h += '<div class="bfoot"><div id="sc_tot" class="ssum"></div><button type="submit" class="btn primary block ksave">' + tx('Save entry') + '</button></div></form>';
     openSheet(h); $('#panel').classList.add('bill'); $('#sheet').classList.add('billing'); vvFit(); scLine('sc_sale'); scLine('sc_ret'); scUpdate(); setTimeout(function () { var n = document.querySelector('#sc_sale .l_name'); if (n) n.focus(); }, 80);
   }
 
