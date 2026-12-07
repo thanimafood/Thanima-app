@@ -252,6 +252,7 @@ tr.today td:first-child { color: var(--accent); font-weight: 700; }
 .bfoot .ssum { margin-bottom: 8px; } .bfoot .srow { padding: 1px 0; font-size: 14px; } .bfoot .srow.big { font-size: 18px; }
 .bfoot .btn.primary { min-height: 50px; font-size: 17px; }
 .pcn { grid-column: 1 / -1; font-size: 12px; color: var(--muted); } .l_qty.pcs { border-color: #17692A; }
+.xrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; } .xrow label, .xrow span { font-size: 16px; font-weight: 600; } .xrow input { width: 44%; max-width: 180px; text-align: right; } .xtot { border-top: 1px solid var(--line); padding-top: 8px; }
 .kdone { display: none; } #sheet.typing .bfoot { display: none; } #sheet.typing .bscroll { padding-bottom: 30vh; }
 .line.it { display: grid; grid-template-columns: minmax(0, 1fr) 58px 66px 30px; gap: 6px; align-items: center; margin-bottom: 6px; }
 .line.it .ac { position: relative; min-width: 0; }
@@ -1643,14 +1644,17 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     openSheet(h, 'm_qty');
   }
   function openExp(routeId) {
-    var h = '<form id="expForm" autocomplete="off"><h2 id="ptitle">New expense</h2><label class="l">Type</label><div class="segs" role="radiogroup" aria-label="Expense type">' +
-      CATS.map(function (c, i) { return '<label class="seg"><input type="radio" name="x_cat" value="' + esc(c) + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(c) + '</span></label>'; }).join('') + '</div>' +
-      '<label class="l" for="x_route">Route (if any)</label><select id="x_route"><option value="">No route</option>' + routeOptions(routeId || S.rsel || '') + '</select>' +
-      '<div class="f2"><div><label class="l" for="x_amt">Amount (₹)</label><input id="x_amt" type="number" inputmode="decimal" min="0" step="0.01" required></div>' +
-      '<div><label class="l" for="x_date">Date</label><input id="x_date" type="date" required value="' + S.date + '"></div></div>' +
+    var due = S.routes.slice().sort(byName).filter(function (r) { return routeDue(r, S.date); }), lastE = S.entries.filter(function (e) { return e.date === S.date && e.routeId && routeById(e.routeId); }).sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); })[0],
+      dr = routeId || S.rsel || (S.activeRoute && routeById(S.activeRoute) ? S.activeRoute : '') || (lastE ? lastE.routeId : '') || (S.rfilter && S.rfilter !== '_none' ? S.rfilter : '') || (due[0] ? due[0].id : '');
+    var h = '<form id="expForm" autocomplete="off"><h2 id="ptitle">Expense</h2><div class="hint">Type the amount against each one. Leave the rest empty. One Save.</div>' +
+      CATS.map(function (c, i) { return '<div class="xrow"><label for="x_a' + i + '">' + esc(c) + '</label><input id="x_a' + i + '" class="x_a" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹"></div>'; }).join('') +
+      '<div class="xrow xtot"><span>Total</span><b id="x_tot" class="num">₹0</b></div>' +
+      '<label class="l" for="x_route">Route</label><select id="x_route"><option value="">No route</option>' + routeOptions(dr) + '</select>' +
+      '<label class="l" for="x_date">Date</label><input id="x_date" type="date" required value="' + S.date + '">' +
       '<label class="l" for="x_note">Note</label><input id="x_note" type="text" placeholder="e.g. 4 litre petrol">' + FA() + '</form>';
-    openSheet(h, 'x_amt');
+    openSheet(h, 'x_a0');
   }
+  document.addEventListener('input', function (ev) { var t = ev.target; if (t.classList && t.classList.contains('x_a')) { var tot = 0; document.querySelectorAll('.x_a').forEach(function (x) { tot += parseFloat(x.value) || 0; }); var el = document.getElementById('x_tot'); if (el) el.textContent = fmt(tot); } });
 
   /* WhatsApp: shop messages */
   function waNumber(p) { var d = String(p || '').replace(/\D/g, '').replace(/^0+/, ''); if (d.length === 10) d = '91' + d; return d; }
@@ -1867,7 +1871,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v2.0', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v2.2', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -2145,6 +2149,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       '<div class="srow big ' + (after > 0 ? 'due' : after < 0 ? 'owe' : '') + '"><span>' + tx('Balance after this') + '</span><b class="num">' + (after < 0 ? '−' : '') + fmt(after) + '</b></div>';
   }
   function openShopCard(id) {
+    var _as = shopById(id); if (_as && _as.routeId) S.activeRoute = _as.routeId;
     var s = shopById(id); if (!s) return;
     var d = S.date, x = shopDay(id, d), cur = balanceOf(id), sid = esc(id);
     var chip = x.status === 'sale' ? '<span class="chip ok">✓ ' + tx('Sale done') + '</span>' : x.status === 'nobuy' ? '<span class="chip nobuy">' + tx('Did not buy') + '</span>' : x.status === 'other' ? '<span class="chip due">Cash / return</span>' : '';
@@ -3087,7 +3092,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       case 'add-payout': openPayout(el.dataset.id, el.dataset.kind); break;
       case 'slip-staff': openStaffSlip(el.dataset.id); break;
       case 'sview': S.shopsView = el.dataset.v; S.rsel = ''; S.shopId = null; render(); break;
-      case 'route-open': S.tab = 'shops'; S.shopsView = 'routes'; S.rsel = el.dataset.id; S.shopId = null; render(); window.scrollTo(0, 0); break;
+      case 'route-open': S.activeRoute = el.dataset.id; S.tab = 'shops'; S.shopsView = 'routes'; S.rsel = el.dataset.id; S.shopId = null; render(); window.scrollTo(0, 0); break;
       case 'route-back': S.rsel = ''; render(); break;
       case 'add-route': openRouteSheet(); break;
       case 'edit-route': openRouteSheet(el.dataset.id); break;
@@ -3320,10 +3325,12 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       saveDoc('payouts', { id: uid(), staffId: f.dataset.staff, kind: f.querySelector('input[name=p_kind]:checked').value, amount: pa, date: document.getElementById('p_date').value || todayStr(), note: document.getElementById('p_note').value.trim(), createdAt: Date.now() })
         .then(function (ok) { done(ok, 'Saved'); });
     } else if (f.id === 'expForm') {
-      var xa = num('x_amt');
-      if (xa <= 0) return fail('Enter the amount correctly');
-      saveDoc('expenses', { id: uid(), routeId: document.getElementById('x_route').value, cat: f.querySelector('input[name=x_cat]:checked').value, amount: xa, date: document.getElementById('x_date').value || S.date, note: document.getElementById('x_note').value.trim(), createdAt: Date.now() })
-        .then(function (ok) { done(ok, 'Expense saved'); });
+      var xs = [];
+      CATS.forEach(function (c, k) { var v = parseFloat(document.getElementById('x_a' + k).value) || 0; if (v > 0) xs.push({ c: c, v: v }); });
+      if (!xs.length) return fail('Enter the amount correctly');
+      var xr = document.getElementById('x_route').value, xd = document.getElementById('x_date').value || S.date, xn = document.getElementById('x_note').value.trim(), xt = Date.now();
+      xs.reduce(function (p, x, k) { return p.then(function (ok) { return ok === false ? false : saveDoc('expenses', { id: uid(), routeId: xr, cat: x.c, amount: x.v, date: xd, note: xn, createdAt: xt + k }); }); }, Promise.resolve(true))
+        .then(function (ok) { done(ok, xs.length > 1 ? 'Expense saved (' + xs.length + ')' : 'Expense saved'); });
     }
   });
 
