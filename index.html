@@ -1867,7 +1867,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v1.9', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v2.0', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -2059,7 +2059,19 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function acFill(inp, all) {
     var box = inp.parentNode.querySelector('.acl'); if (!box) return;
     var words = all ? [] : String(inp.value || '').toLowerCase().split(/\s+/).filter(Boolean);
-    var list = S.items.slice().sort(byName).filter(function (it) { var n = String(it.name || '').toLowerCase(), sn = null; return words.every(function (w) { if (n.indexOf(w) >= 0) return true; if (!/[\u0D00-\u0D7F]/.test(w)) return false; var k = mlSkel(w); if (!k) return false; if (sn === null) sn = latSkel(n); return sn.indexOf(k) >= 0; }); }).slice(0, 60);
+    var pre = function (it, sub) {
+      var n = String(it.name || '').toLowerCase(), toks = n.split(/[^a-z0-9\u0D00-\u0D7F]+/).filter(Boolean), sk = null;
+      return words.every(function (w) {
+        if (sub ? n.indexOf(w) >= 0 : toks.some(function (t) { return t.indexOf(w) === 0; })) return true;
+        if (!/[\u0D00-\u0D7F]/.test(w)) return false;
+        var k = mlSkel(w); if (!k) return false;
+        if (!sk) sk = n.split(/[^a-z]+/).filter(Boolean).map(function (t) { return latSkel(t); });
+        return sk.some(function (t) { return sub ? t.indexOf(k) >= 0 : t.indexOf(k) === 0; });
+      });
+    };
+    var all0 = S.items.slice().sort(byName), list = all0.filter(function (it) { return pre(it, false); });
+    if (!list.length && words.length) list = all0.filter(function (it) { return pre(it, true); });
+    list = list.slice(0, 60);
     box.innerHTML = list.length ? list.map(function (it) { return '<div data-id="' + esc(it.id) + '"><span>' + esc(it.name) + '</span>' + (Number(it.price) ? '<small>₹' + esc(String(it.price)) + '</small>' : '') + '</div>'; }).join('') : '<div class="none">No item found</div>';
     box.hidden = false;
     if (inp.closest('#scForm')) {
