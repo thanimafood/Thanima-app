@@ -519,7 +519,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function balClass(b) { return b > 0 ? 'due' : b < 0 ? 'owe' : 'zero'; }
   function balLabel(b) { return b > 0 ? 'Receivable' : b < 0 ? 'Payable' : 'No balance'; }
 
-  /* stock = purchases + corrections - sold + returned */
+  /* stock = purchases + corrections - sold. Returned goods are damaged: they never go back into stock */
   function stockMap() {
     var m = {};
     S.moves.forEach(function (x) { m[x.itemId] = (m[x.itemId] || 0) + (Number(x.qty) || 0); });
@@ -527,7 +527,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       if (!e.lines) return;
       e.lines.forEach(function (l) {
         var q = Number(l.q) || 0;
-        if (e.type === 'sale') m[l.i] = (m[l.i] || 0) - q; else if (e.type === 'return') m[l.i] = (m[l.i] || 0) + q;
+        if (e.type === 'sale') m[l.i] = (m[l.i] || 0) - q;
       });
     });
     return m;
@@ -1060,7 +1060,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
 
   /* ---- profit report (owner only: Report tab is owner only) ---- */
   function profitAgg() {
-    var A = rangeAgg(), P = { by: {}, items: {}, t: { sale: 0, ret: 0, cost: 0, sc: 0, pc: 0, exp: A.exT }, noLines: 0, noCost: {} };
+    var A = rangeAgg(), P = { by: {}, items: {}, t: { sale: 0, ret: 0, cost: 0, sc: 0, pc: 0, exp: A.exT, dmg: 0 }, noLines: 0, noCost: {} };
     var B = function (k) { return P.by[k] || (P.by[k] = { net: 0, cost: 0, comm: 0, exp: 0 }); };
     P.routes = {}; P.shops = {}; P.staff = {}; P.wd = {}; P.retShop = {}; P.retItem = {}; P.saleShop = {};
     var STF = function (k) { return P.staff[k] || (P.staff[k] = { net: 0, cost: 0, sc: 0, pc: 0, n: 0 }); };
@@ -1075,17 +1075,18 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       ls.forEach(function (l) {
         var it = itemById(l.i), q = Number(l.q) || 0, rev = q * (Number(l.p) || 0), cost = it ? (Number(it.cost) || 0) * q : 0,
           sc = (l.c != null ? Number(l.c) || 0 : (it ? Number(it.scomm) || 0 : 0)) * q, pc = it ? (Number(it.pcomm) || 0) * q : 0;
+        var cs = sign > 0 ? cost : 0, pcs = sign > 0 ? pc : 0; if (sign < 0) P.t.dmg += cost;  /* returned goods are damaged: their cost is lost, not refunded */
         if (it && !(Number(it.cost) > 0)) P.noCost[it.id] = 1;
         if (sign > 0) P.t.sale += rev; else P.t.ret += rev;
-        P.t.cost += sign * cost; P.t.sc += sign * sc; P.t.pc += sign * pc;
+        P.t.cost += cs; P.t.sc += sign * sc; P.t.pc += pcs;
         var b = B(k), o = IT(l.i);
-        b.net += sign * rev; b.cost += sign * cost; b.comm += sign * (sc + pc);
+        b.net += sign * rev; b.cost += cs; b.comm += sign * sc + pcs;
         var shp = shopById(e.shopId), rid = e.routeId || (shp && shp.routeId) || '', r = RT(rid), sp = SHP(e.shopId);
-        var stf = STF(e.staffId || ''), wd = WD(parse(e.date).getDay()); stf.net += sign * rev; stf.cost += sign * cost; stf.sc += sign * sc; stf.pc += sign * pc;
-        wd.net += sign * rev; wd.cost += sign * cost; wd.comm += sign * (sc + pc);
+        var stf = STF(e.staffId || ''), wd = WD(parse(e.date).getDay()); stf.net += sign * rev; stf.cost += cs; stf.sc += sign * sc; stf.pc += pcs;
+        wd.net += sign * rev; wd.cost += cs; wd.comm += sign * sc + pcs;
         if (sign > 0) P.saleShop[e.shopId] = (P.saleShop[e.shopId] || 0) + rev; else { P.retShop[e.shopId] = (P.retShop[e.shopId] || 0) + rev; P.retItem[l.i] = (P.retItem[l.i] || 0) + rev; }
-        r.net += sign * rev; r.cost += sign * cost; r.comm += sign * (sc + pc); sp.net += sign * rev; sp.cost += sign * cost; sp.comm += sign * (sc + pc);
-        o.q += sign * q; o.net += sign * rev; o.cost += sign * cost; o.comm += sign * (sc + pc);
+        r.net += sign * rev; r.cost += cs; r.comm += sign * sc + pcs; sp.net += sign * rev; sp.cost += cs; sp.comm += sign * sc + pcs;
+        o.q += sign * q; o.net += sign * rev; o.cost += cs; o.comm += sign * sc + pcs;
       });
     });
     A.ex.forEach(function (x) { B(A.monthly ? x.date.slice(0, 7) : x.date).exp += Number(x.amount) || 0; RT(x.routeId || '').exp += Number(x.amount) || 0; WD(parse(x.date).getDay()).exp += Number(x.amount) || 0; });
@@ -1105,7 +1106,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     h += '<div class="net ' + (P.profit < 0 ? 'neg' : 'pos') + '"><span>Profit<br><span class="muted sm">Net sale − cost − commission − expense</span></span><b class="num">' + pf(P.profit) + '<span class="pct big">' + (P.net > 0 ? (P.profit < 0 ? '−' : '') + mg(Math.abs(P.profit), P.net) + ' of sale' : '–') + '</span></b></div>';
     var row = function (label, v, cls) { return '<tr' + (cls ? ' style="font-weight:700"' : '') + '><td>' + label + '</td><td class="n">' + v + '</td></tr>'; };
     h += '<div class="tablewrap"><table><tbody>' + row('Sale (items)', fmt(t.sale)) + row('− Return', pf(t.ret)) + row('Net sale', fmt(P.net), 1) +
-      row('− Making / purchase cost', pf(t.cost)) + row('− Sales commission', pf(t.sc)) + row('− Production commission', pf(t.pc)) + row('− Expense', pf(t.exp)) + row('Profit', pf(P.profit), 1) + row('Profit % of net sale', (P.net > 0 ? (P.profit < 0 ? '−' : '') + mg(Math.abs(P.profit), P.net) : '–'), 1) + '</tbody></table></div>';
+      row('− Making / purchase cost', pf(t.cost)) + (t.dmg > 0.004 ? '<tr><td class="muted sm">&nbsp;&nbsp;of which lost on damaged returns</td><td class="n muted sm">' + fmt(t.dmg) + '</td></tr>' : '') + row('− Sales commission', pf(t.sc)) + row('− Production commission', pf(t.pc)) + row('− Expense', pf(t.exp)) + row('Profit', pf(P.profit), 1) + row('Profit % of net sale', (P.net > 0 ? (P.profit < 0 ? '−' : '') + mg(Math.abs(P.profit), P.net) : '–'), 1) + '</tbody></table></div>';
     var L = [];
     Object.keys(P.items).forEach(function (k) { var o = P.items[k], pr = o.net - o.cost - o.comm; if (pr < -0.004) L.push('Product · ' + itemName(k) + ' · −' + fmt(pr)); });
     Object.keys(P.shops).forEach(function (k) { var o = P.shops[k], pr = o.net - o.cost - o.comm; if (pr < -0.004) { var sh = shopById(k); L.push('Shop · ' + (sh ? sh.name : '(deleted shop)') + ' · −' + fmt(pr)); } });
@@ -1871,7 +1872,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v2.2', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v2.4', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -2413,7 +2414,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     S.moves.forEach(function (x) { if (x.staffId !== sid) return; var q = Number(x.qty) || 0; if (x.kind === 'take') m[x.itemId] = (m[x.itemId] || 0) + q; else if (x.kind === 'giveback') m[x.itemId] = (m[x.itemId] || 0) - q; });
     S.entries.forEach(function (e) {
       if (e.staffId !== sid || !e.lines) return;
-      e.lines.forEach(function (l) { var q = Number(l.q) || 0; if (e.type === 'sale') m[l.i] = (m[l.i] || 0) - q; else if (e.type === 'return') m[l.i] = (m[l.i] || 0) + q; });
+      e.lines.forEach(function (l) { var q = Number(l.q) || 0; if (e.type === 'sale') m[l.i] = (m[l.i] || 0) - q; });
     });
     return m;
   }
@@ -2492,7 +2493,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   stockMap = function () {
     var m = {};
     S.moves.forEach(function (x) { if (x.kind === 'take' || x.kind === 'giveback') return; m[x.itemId] = (m[x.itemId] || 0) + (Number(x.qty) || 0); });
-    S.entries.forEach(function (e) { if (!e.lines) return; e.lines.forEach(function (l) { var q = Number(l.q) || 0; if (e.type === 'sale') m[l.i] = (m[l.i] || 0) - q; else if (e.type === 'return') m[l.i] = (m[l.i] || 0) + q; }); });
+    S.entries.forEach(function (e) { if (!e.lines) return; e.lines.forEach(function (l) { var q = Number(l.q) || 0; if (e.type === 'sale') m[l.i] = (m[l.i] || 0) - q; }); });
     return m;
   };
   void _stockMap;
