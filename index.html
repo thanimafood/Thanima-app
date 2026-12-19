@@ -603,8 +603,8 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   };
 
   function nav() {
-    var items = [['today', 'Today'], ['shops', 'Shops'], ['stock', 'Stock'], ['orders', 'Order'], ['staff', 'Staff'], ['report', 'Report']];
-    items = items.filter(function (it) { return OWNER || (it[0] !== 'staff' && it[0] !== 'report'); });
+    var items = [['today', 'Today'], ['shops', 'Shops'], ['stock', 'Stock'], ['orders', 'Order'], ['staff', 'Staff'], ['report', OWNER ? 'Report' : 'My day']];
+    items = items.filter(function (it) { return OWNER || it[0] !== 'staff'; });
     return '<nav class="nav" aria-label="Main menu"><div class="nav-in" style="grid-template-columns:repeat(' + items.length + ', minmax(0, 1fr))">' + items.map(function (it) {
       return '<button data-act="tab" data-tab="' + it[0] + '"' + (S.tab === it[0] ? ' aria-current="page"' : '') + '>' + ICONS[it[0]] + '<span>' + it[1] + '</span></button>';
     }).join('') + '</div></nav>';
@@ -951,6 +951,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       shops.forEach(function (sh) { var x = shopDay(sh.id, d); if (x.status === 'none') none.push(sh.name + ' (' + r.name + ')'); else done++; if (x.status === 'nobuy') nob.push(sh.name); });
       rows.push('<tr><td>' + esc(r.name) + '</td><td class="n">' + qf(st.sale) + '</td><td class="n">' + qf(st.payment) + '</td><td class="n">' + qf(st.sale - st.ret - st.payment) + '</td><td class="n">' + done + '/' + shops.length + '</td></tr>');
     });
+    h += creditTable(es, 'Credit given today');
     h += '<div class="sec"><h2>By route</h2></div>' + (rows.length ? '<div class="tablewrap"><table><thead><tr><th>Route</th><th class="n">Sale</th><th class="n">Cash</th><th class="n">Credit</th><th class="n">Shops</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<div class="empty">No route was due on this day.</div>');
     h += '<div class="sec"><h2>Did not buy</h2></div>' + (nob.length ? '<div class="banner">' + nob.map(esc).join(' · ') + '</div>' : '<div class="muted sm">None</div>');
     h += '<div class="sec"><h2>No entry</h2></div>' + (none.length ? '<div class="banner"><b>Not recorded:</b> ' + none.map(esc).join(' · ') + '</div>' : '<div class="muted sm">Every shop on the due routes has an entry. 👍</div>');
@@ -1006,6 +1007,40 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     if (nc) h += '<p class="muted sm">⚠ ' + nc + ' item(s) have no purchase price set, so their cost value is 0.</p>';
     return h;
   }
+  /* credit given on one day, shop by shop (sale - return - cash received that day) */
+  function creditRows(es) {
+    var m = {};
+    es.forEach(function (e) { var k = e.shopId, o = m[k] || (m[k] = { sale: 0, ret: 0, pay: 0 }), a = Number(e.amount) || 0; if (e.type === 'sale') o.sale += a; else if (e.type === 'return') o.ret += a; else if (e.type === 'payment') o.pay += a; });
+    return Object.keys(m).map(function (k) { var o = m[k]; o.id = k; o.credit = o.sale - o.ret - o.pay; return o; }).filter(function (o) { return o.sale > 0 || o.ret > 0 || o.pay > 0; });
+  }
+  function creditTable(es, title) {
+    var rows = creditRows(es), cr = rows.filter(function (o) { return o.credit > 0.004; }).sort(function (a, b) { return b.credit - a.credit; }), tot = 0;
+    cr.forEach(function (o) { tot += o.credit; });
+    var h = '<div class="sec"><h2>' + title + ' · ' + fmt(tot) + '</h2></div>';
+    h += cr.length ? '<div class="tablewrap"><table><thead><tr><th>Shop</th><th class="n">Sale</th><th class="n">Paid</th><th class="n">Credit</th></tr></thead><tbody>' + cr.map(function (o) {
+      var sh = shopById(o.id); return '<tr><td>' + esc(sh ? sh.name : '?') + '</td><td class="n">' + qf(o.sale - o.ret) + '</td><td class="n">' + qf(o.pay) + '</td><td class="n" style="font-weight:700;color:var(--due)">' + qf(o.credit) + '</td></tr>';
+    }).join('') + '<tr style="font-weight:700"><td>Total</td><td></td><td></td><td class="n">' + qf(tot) + '</td></tr></tbody></table></div>' : '<div class="muted sm">No credit given.</div>';
+    return h;
+  }
+  /* day report for staff (and owner): sale, cash, credit by shop, expense, cash in hand. No profit. */
+  function vDay() {
+    var d = S.date, me = meStaffId(), who = OWNER ? (S.dayStaff || '') : me;
+    var rid = function (r) { return r && r.staffId; };
+    var es = S.entries.filter(function (e) { return e.date === d && (!who || e.staffId === who || (!e.staffId && e.routeId && routeById(e.routeId) && rid(routeById(e.routeId)) === who)); });
+    var exs = S.expenses.filter(function (x) { return x.date === d && (!who || x.staffId === who || (!x.staffId && x.routeId && routeById(x.routeId) && rid(routeById(x.routeId)) === who)); });
+    var sm = sums(es), ex = totalExp(exs), cash = sm.payment - ex, rows = creditRows(es), cr = 0;
+    rows.forEach(function (o) { if (o.credit > 0) cr += o.credit; });
+    var h = dateBar();
+    if (OWNER) h += '<label class="l" for="d_staff">Staff</label><select id="d_staff" data-act-change="daystaff"><option value="">All staff</option>' + S.staff.slice().sort(byName).map(function (t) { return '<option value="' + esc(t.id) + '"' + (who === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>';
+    else if (!me) h += '<div class="banner">This login is not linked to a staff member, so all entries of the day are not shown. Ask the owner.</div>';
+    h += '<section class="dash14">' + dashTile('Sale', fmt(sm.sale), 'main') + dashTile('Cash received', fmt(sm.payment), 'ok') + dashTile('Credit given', fmt(cr), 'due') + dashTile('Return', fmt(sm['return']), '') + dashTile('Expense', fmt(ex), '') + '</section>';
+    h += '<div class="cashline ' + (cash < 0 ? 'neg' : '') + '"><span>Cash in hand <i>(cash received − expense)</i></span><b class="num">' + (cash < 0 ? '−' : '') + fmt(Math.abs(cash)) + '</b></div>';
+    h += creditTable(es, 'Credit given today');
+    var sold = rows.filter(function (o) { return o.sale > 0; }).length;
+    h += '<div class="sec"><h2>Shops with sale · ' + sold + '</h2></div>' + (sold ? '<div class="tablewrap"><table><thead><tr><th>Shop</th><th class="n">Sale</th><th class="n">Paid</th></tr></thead><tbody>' + rows.filter(function (o) { return o.sale > 0; }).map(function (o) { var sh = shopById(o.id); return '<tr><td>' + esc(sh ? sh.name : '?') + '</td><td class="n">' + qf(o.sale) + '</td><td class="n">' + qf(o.pay) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="muted sm">No sale.</div>');
+    if (exs.length) h += '<div class="sec"><h2>Expense</h2></div><div class="tablewrap"><table><tbody>' + exs.map(function (x) { return '<tr><td>' + esc(x.cat || '') + (x.note ? '<div class="pct">' + esc(x.note) + '</div>' : '') + '</td><td class="n">' + qf(x.amount) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    return h;
+  }
   function vNoBuy() {
     if (!OWNER) return '<div class="empty">Only the owner can see this.</div>';
     var groups = {}, any = false;
@@ -1032,10 +1067,11 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     return h + '<p class="muted sm">Remove only takes the shop off the route. The shop, its balance and old entries stay (Shops tab). Keep starts the count again from today.</p>';
   }
   function vReport() {
-    var seg = '<div class="chips" style="margin-bottom:12px">' + [['dash', 'Dashboard'], ['close', 'Day close'], ['sum', 'Statement'], ['profit', 'Profit'], ['shopbal', 'Shop balance'], ['stockv', 'Stock value'], ['nobuy', 'Not buying'], ['route', 'Route'], ['exp', 'Expense'], ['backup', 'Backup']].map(function (f) {
+    var seg = '<div class="chips" style="margin-bottom:12px">' + (OWNER ? [['dash', 'Dashboard'], ['close', 'Day close'], ['day', 'Staff day'], ['sum', 'Statement'], ['profit', 'Profit'], ['shopbal', 'Shop balance'], ['stockv', 'Stock value'], ['nobuy', 'Not buying'], ['route', 'Route'], ['exp', 'Expense'], ['backup', 'Backup']] : [['day', 'My day']]).map(function (f) {
       return '<button class="filter" data-act="rsub" data-s="' + f[0] + '" aria-pressed="' + (S.rsub === f[0]) + '">' + f[1] + '</button>';
     }).join('') + '</div>';
-    var body = S.rsub === 'dash' ? vDash() : S.rsub === 'backup' ? vBackup() : S.rsub === 'nobuy' ? vNoBuy() : S.rsub === 'shopbal' ? vShopBal() : S.rsub === 'stockv' ? vStockVal() : S.rsub === 'close' ? vClose() : rangeBar() + (S.rsub === 'profit' ? vProfit() : S.rsub === 'exp' ? vExp() : S.rsub === 'route' ? vRouteReport() : vSum());
+    if (!OWNER) S.rsub = 'day';
+    var body = S.rsub === 'day' ? vDay() : S.rsub === 'dash' ? vDash() : S.rsub === 'backup' ? vBackup() : S.rsub === 'nobuy' ? vNoBuy() : S.rsub === 'shopbal' ? vShopBal() : S.rsub === 'stockv' ? vStockVal() : S.rsub === 'close' ? vClose() : rangeBar() + (S.rsub === 'profit' ? vProfit() : S.rsub === 'exp' ? vExp() : S.rsub === 'route' ? vRouteReport() : vSum());
     return '<h1 class="page-title" style="margin-bottom:10px">Report</h1>' + seg + body;
   }
 
@@ -1541,7 +1577,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   function render() {
-    if (!OWNER && (S.tab === 'staff' || S.tab === 'report')) S.tab = 'today';
+    if (!OWNER && S.tab === 'staff') S.tab = 'today';
     var a = document.activeElement, fid = a && a.id && $('#app').contains(a) ? a.id : null;
     var ss = null; try { ss = fid ? a.selectionStart : null; } catch (e) { ss = null; }
     var body = S.tab === 'today' ? vToday() : S.tab === 'shops' ? (S.shopId ? vShop() : S.shopsView === 'routes' ? vRoutes() : S.shopsView === 'edit' ? vShopsEdit() : vShops()) : S.tab === 'stock' ? vStock() : S.tab === 'orders' ? vOrders() : S.tab === 'staff' ? vStaff() : vReport();
@@ -1910,7 +1946,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v2.6', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v2.7', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -1967,8 +2003,8 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var r = myRole();
     if (r === 'owner') return [['today', 'Today'], ['shops', 'Shops'], ['stock', 'Stock'], ['staff', 'Staff'], ['report', 'Report'], ['more', 'More']];
     if (r === 'production') return [['tasks', 'Tasks'], ['mine', 'My page'], ['more', 'More']];
-    if (r === 'both') return [['today', 'Today'], ['tasks', 'Tasks'], ['shops', 'Shops'], ['stock', 'Stock'], ['mine', 'My page'], ['more', 'More']];
-    return [['today', 'Today'], ['shops', 'Shops'], ['stock', 'Stock'], ['mine', 'My page'], ['more', 'More']];
+    if (r === 'both') return [['today', 'Today'], ['tasks', 'Tasks'], ['shops', 'Shops'], ['stock', 'Stock'], ['report', 'My day'], ['mine', 'My page'], ['more', 'More']];
+    return [['today', 'Today'], ['shops', 'Shops'], ['stock', 'Stock'], ['report', 'My day'], ['mine', 'My page'], ['more', 'More']];
   }
   ICONS.more = '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>';
   ICONS.mine = ICONS.staff; ICONS.tasks = ICONS.orders;
@@ -1987,7 +2023,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   render = function () {
     var navs = navItems().map(function (x) { return x[0]; });
     if (navs.indexOf(S.tab) < 0 && ['orders', 'staff', 'report'].indexOf(S.tab) < 0) S.tab = navs[0];
-    if (!OWNER && (S.tab === 'staff' || S.tab === 'report')) S.tab = navs[0];
+    if (!OWNER && S.tab === 'staff') S.tab = navs[0];
     var a = document.activeElement, fid = a && a.id && $('#app').contains(a) ? a.id : null;
     var ss = null; try { ss = fid ? a.selectionStart : null; } catch (e) { ss = null; }
     var body; try {
@@ -3241,6 +3277,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     }
   });
 
+  document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.id === 'd_staff') { S.dayStaff = t.value; render(); } });
   document.addEventListener('change', function (ev) {
     var t = ev.target;
     if (t.id === 'dpick') { S.date = t.value || todayStr(); render(); }
@@ -3369,7 +3406,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       CATS.forEach(function (c, k) { var v = parseFloat(document.getElementById('x_a' + k).value) || 0; if (v > 0) xs.push({ c: c, v: v }); });
       if (!xs.length) return fail('Enter the amount correctly');
       var xr = document.getElementById('x_route').value, xd = document.getElementById('x_date').value || S.date, xn = document.getElementById('x_note').value.trim(), xt = Date.now();
-      xs.reduce(function (p, x, k) { return p.then(function (ok) { return ok === false ? false : saveDoc('expenses', { id: uid(), routeId: xr, cat: x.c, amount: x.v, date: xd, note: xn, createdAt: xt + k }); }); }, Promise.resolve(true))
+      xs.reduce(function (p, x, k) { return p.then(function (ok) { return ok === false ? false : saveDoc('expenses', { id: uid(), routeId: xr, staffId: OWNER ? '' : meStaffId(), cat: x.c, amount: x.v, date: xd, note: xn, createdAt: xt + k }); }); }, Promise.resolve(true))
         .then(function (ok) { done(ok, xs.length > 1 ? 'Expense saved (' + xs.length + ')' : 'Expense saved'); });
     }
   });
