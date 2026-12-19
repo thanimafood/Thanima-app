@@ -554,8 +554,10 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function stripId(obj) { var d = {}; Object.keys(obj).forEach(function (k) { if (k !== 'id') d[k] = obj[k]; }); return d; }
   function saveDoc(col, obj) {
     if (db) {
-      return db.collection(col).doc(obj.id).set(stripId(obj)).then(function () { return true; })
-        .catch(function () { toast('Could not save. Check internet and try again'); return false; });
+      /* do not wait for the server: offline the write is kept on the phone and uploads when net returns */
+      db.collection(col).doc(obj.id).set(stripId(obj)).catch(function (e) { toast(e && e.code === 'permission-denied' ? 'NOT SAVED: this login is not allowed' : 'Could not save. Try again'); });
+      if (!navigator.onLine) toast('Saved on phone. Will upload when net returns');
+      return Promise.resolve(true);
     }
     var arr = S[col], i = arr.findIndex(function (x) { return x.id === obj.id; });
     if (i >= 0) arr[i] = obj; else arr.push(obj);
@@ -563,7 +565,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     return Promise.resolve(true);
   }
   function removeDoc(col, id) {
-    if (db) return db.collection(col).doc(id).delete().then(function () { return true; }).catch(function () { toast('Could not delete'); return false; });
+    if (db) { db.collection(col).doc(id).delete().catch(function () { toast('Could not delete'); }); return Promise.resolve(true); }
     S[col] = S[col].filter(function (x) { return x.id !== id; });
     persistLocal(); render();
     return Promise.resolve(true);
@@ -968,6 +970,42 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     for (var j = rec.length - 1; j >= 0 && by[rec[j]] === 'no'; j--) streak++;
     return { ds: ds, by: by, streak: streak, last: rec.length ? rec[rec.length - 1] : '', total: rec.filter(function (d) { return by[d] === 'no'; }).length, noEntry: noEntry.slice(0, 28).filter(function (d) { return d >= addDays(today, -28); }) };
   }
+  function vShopBal() {
+    var d = S.date, rows = [], tot = 0, owe = 0, n = 0;
+    S.shops.forEach(function (sh) { var b = balanceOf(sh.id); if (b > 0.004) { tot += b; n++; } else if (b < -0.004) owe += -b; });
+    var h = dateBar() + '<section class="dash14">' + dashTile('Total to receive', fmt(tot), 'due') + dashTile('Shops owing', String(n), '') + (owe > 0 ? dashTile('We owe shops', fmt(owe), 'ok') : '') + '</section>';
+    var vis = S.shops.filter(function (sh) { return shopDay(sh.id, d).status !== 'none'; }).sort(byName);
+    h += '<div class="sec"><h2>Visited on ' + esc(fdate(d)) + ' (' + vis.length + ')</h2></div>';
+    h += vis.length ? '<div class="tablewrap"><table><thead><tr><th>Shop</th><th class="n">Sale</th><th class="n">Paid</th><th class="n">Balance</th></tr></thead><tbody>' + vis.map(function (sh) {
+      var x = shopDay(sh.id, d), b = balanceOf(sh.id);
+      return '<tr><td>' + esc(sh.name) + (x.status === 'nobuy' ? '<div class="pct">Did not buy</div>' : '') + '</td><td class="n">' + qf(x.sale) + '</td><td class="n">' + qf(x.payment) + '</td><td class="n" style="font-weight:700;color:' + (b > 0.004 ? 'var(--due)' : 'var(--accent)') + '">' + (b < 0 ? '−' : '') + qf(Math.abs(b)) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty">No shop visited on this day.</div>';
+    var rts = S.routes.slice().sort(byName).concat([{ id: '', name: 'No route' }]);
+    h += '<div class="sec"><h2>Shop balance sheet</h2></div>';
+    rts.forEach(function (r) {
+      var shs = S.shops.filter(function (sh) { return (sh.routeId || '') === r.id; }).sort(function (a, b) { return balanceOf(b.id) - balanceOf(a.id); });
+      if (!shs.length) return;
+      var sub = 0; shs.forEach(function (sh) { sub += balanceOf(sh.id); });
+      h += '<div class="tablewrap" style="margin-bottom:10px"><table><thead><tr><th>' + esc(r.name) + '</th><th class="n">' + (sub < 0 ? '−' : '') + qf(Math.abs(sub)) + '</th></tr></thead><tbody>' + shs.map(function (sh) {
+        var b = balanceOf(sh.id); return '<tr><td>' + esc(sh.name) + '</td><td class="n" style="color:' + (b > 0.004 ? 'var(--due)' : 'inherit') + '">' + (b < 0 ? '−' : '') + qf(Math.abs(b)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    });
+    return h;
+  }
+  function vStockVal() {
+    if (!OWNER) return '<div class="empty">Only the owner can see this.</div>';
+    var sm = stockMap(), n = 0, cv = 0, sv = 0, rows = [];
+    S.items.forEach(function (it) { var st = sm[it.id] || 0; if (st > 0.0001) { n++; var c = st * (Number(it.cost) || 0), p = st * (Number(it.price) || 0); cv += c; sv += p; rows.push({ it: it, st: st, c: c, p: p }); } });
+    rows.sort(function (a, b) { return b.c - a.c; });
+    var h = '<section class="dash14">' + dashTile('Items in stock', String(n), 'main') + dashTile('Stock value (cost)', fmt(cv), 'ok') + dashTile('Stock value (sale price)', fmt(sv), '') + '</section>';
+    h += '<div class="sec"><h2>Stock by value</h2></div>';
+    h += rows.length ? '<div class="tablewrap"><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Cost value</th><th class="n">Sale value</th></tr></thead><tbody>' + rows.map(function (o) {
+      return '<tr><td>' + esc(o.it.name) + '</td><td class="n">' + qf(o.st) + (o.it.unit ? ' <span class="muted sm">' + esc(o.it.unit) + '</span>' : '') + '</td><td class="n">' + qf(o.c) + '</td><td class="n">' + qf(o.p) + '</td></tr>';
+    }).join('') + '<tr style="font-weight:700"><td>Total</td><td class="n"></td><td class="n">' + qf(cv) + '</td><td class="n">' + qf(sv) + '</td></tr></tbody></table></div>' : '<div class="empty">No stock.</div>';
+    var nc = rows.filter(function (o) { return !(Number(o.it.cost) > 0); }).length;
+    if (nc) h += '<p class="muted sm">⚠ ' + nc + ' item(s) have no purchase price set, so their cost value is 0.</p>';
+    return h;
+  }
   function vNoBuy() {
     if (!OWNER) return '<div class="empty">Only the owner can see this.</div>';
     var groups = {}, any = false;
@@ -994,10 +1032,10 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     return h + '<p class="muted sm">Remove only takes the shop off the route. The shop, its balance and old entries stay (Shops tab). Keep starts the count again from today.</p>';
   }
   function vReport() {
-    var seg = '<div class="chips" style="margin-bottom:12px">' + [['dash', 'Dashboard'], ['close', 'Day close'], ['sum', 'Statement'], ['profit', 'Profit'], ['nobuy', 'Not buying'], ['route', 'Route'], ['exp', 'Expense'], ['backup', 'Backup']].map(function (f) {
+    var seg = '<div class="chips" style="margin-bottom:12px">' + [['dash', 'Dashboard'], ['close', 'Day close'], ['sum', 'Statement'], ['profit', 'Profit'], ['shopbal', 'Shop balance'], ['stockv', 'Stock value'], ['nobuy', 'Not buying'], ['route', 'Route'], ['exp', 'Expense'], ['backup', 'Backup']].map(function (f) {
       return '<button class="filter" data-act="rsub" data-s="' + f[0] + '" aria-pressed="' + (S.rsub === f[0]) + '">' + f[1] + '</button>';
     }).join('') + '</div>';
-    var body = S.rsub === 'dash' ? vDash() : S.rsub === 'backup' ? vBackup() : S.rsub === 'nobuy' ? vNoBuy() : S.rsub === 'close' ? vClose() : rangeBar() + (S.rsub === 'profit' ? vProfit() : S.rsub === 'exp' ? vExp() : S.rsub === 'route' ? vRouteReport() : vSum());
+    var body = S.rsub === 'dash' ? vDash() : S.rsub === 'backup' ? vBackup() : S.rsub === 'nobuy' ? vNoBuy() : S.rsub === 'shopbal' ? vShopBal() : S.rsub === 'stockv' ? vStockVal() : S.rsub === 'close' ? vClose() : rangeBar() + (S.rsub === 'profit' ? vProfit() : S.rsub === 'exp' ? vExp() : S.rsub === 'route' ? vRouteReport() : vSum());
     return '<h1 class="page-title" style="margin-bottom:10px">Report</h1>' + seg + body;
   }
 
@@ -1872,7 +1910,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v2.4', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v2.6', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -2164,6 +2202,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       if (x.sale > 0) h += '<button type="button" class="btn block" data-act="bill-open" data-shop="' + sid + '" data-date="' + d + '">' + tx('Send bill') + ' · PDF + WhatsApp</button>';
     }
     var lastB = S.entries.filter(function (e) { return e.shopId === id && e.type === 'sale' && e.lines && e.lines.length && e.date < d; }).sort(function (a, b) { return (b.date + String(b.createdAt || 0)).localeCompare(a.date + String(a.createdAt || 0)); })[0];
+    if (lastB) h += '<button type="button" class="btn block" data-act="bill-open" data-shop="' + sid + '" data-date="' + esc(lastB.date) + '" style="margin:6px 0">🧾 Last bill · ' + esc(fdate(lastB.date)) + ' · balance ' + fmt(balAt(id, lastB.date, true)) + ' · PDF</button>';
     if (lastB) h += '<button type="button" class="btn block" data-act="repeat-bill" data-shop="' + sid + '" style="margin:6px 0">↻ Repeat last bill · ' + esc(fdate(lastB.date)) + ' · ' + fmt(lastB.amount) + '</button>';
     h += '<div class="bsec">' + tx('Items') + '</div><div class="bcols"><span>Item</span><span>Qty</span><span>Price</span><span></span></div><div id="sc_sale"></div><button type="button" class="btn block addit" data-act="sc-add" data-box="sc_sale">＋ ' + tx('Add item') + '</button>';
     if (!S.items.length) h += '<label class="l" for="sc_man">Sale amount (₹)</label><input id="sc_man" type="number" inputmode="decimal" min="0" step="0.01">';
@@ -3455,6 +3494,13 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       .then(function () { done = true; clearTimeout(tm); WR.err = ''; hideErr(); toast('Cloud connection OK ✓'); render(); })
       .catch(function (e) { done = true; clearTimeout(tm); var cd = (e && e.code) || 'unknown'; if (cd === 'unavailable' || cd === 'deadline-exceeded' || cd === 'cancelled') { try { toast('No internet now. Work as usual, it will upload by itself when net returns.'); } catch (e2) { /* ignore */ } } else cloudFail(cd); });
   }
+  (function offBar() {
+    var b = document.createElement('div'); b.id = 'offbar'; b.hidden = true; b.textContent = 'No internet. You can keep working, entries are saved on the phone and upload when net returns.';
+    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99997;background:#8a5a00;color:#fff;font:600 13px/1.35 system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 4px) 12px 5px;text-align:center';
+    document.body.appendChild(b);
+    var up = function () { b.hidden = navigator.onLine; };
+    window.addEventListener('online', up); window.addEventListener('offline', up); up();
+  })();
   (function boot() {
     var cfg = window.THANIMA_CONFIG || {};
     try { var sv = JSON.parse(localStorage.getItem('thanima-cfg') || 'null'); if ((!cfg.firebase || String(cfg.firebase.apiKey).indexOf('PASTE') === 0) && sv && sv.firebase) cfg = sv; } catch (e) { /* ignore */ }
