@@ -478,7 +478,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   /* ---------- state ---------- */
   var S = {
     tab: 'today', rsub: 'dash', date: todayStr(), week: mondayOf(todayStr()), shopId: null, q: '', iq: '', filter: 'all',
-    shops: [], entries: [], expenses: [], items: [], moves: [], orders: [], staff: [], payouts: [], staffpay: [], team: [], user: '', smonth: todayStr().slice(0, 7), staffId: null, lastSales: '', routes: [], runs: [], shopsView: 'list', rfilter: '', rsel: '',
+    shops: [], entries: [], expenses: [], eggs: [], items: [], moves: [], orders: [], staff: [], payouts: [], staffpay: [], team: [], user: '', smonth: todayStr().slice(0, 7), staffId: null, lastSales: '', routes: [], runs: [], shopsView: 'list', rfilter: '', rsel: '',
     loaded: false, mode: 'loading', note: '', del: null, stockView: 'stock', from: todayStr().slice(0, 8) + '01', to: todayStr(), extra: {}, pick: {}, dper: 'year', dy: todayStr().slice(0, 4), dm: 'q', dp: '', asked: {}
   };
   var db = null, GROUPS = [], SLIP = null, lineN = 0;
@@ -545,11 +545,11 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
 
   /* ---------- storage: shared database when available, else this browser ---------- */
   function persistLocal() {
-    var o = {}; COLS.forEach(function (c) { o[c] = S[c]; });
+    var o = { eggs: S.eggs }; COLS.forEach(function (c) { o[c] = S[c]; });
     try { localStorage.setItem(LS_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ }
   }
   function loadLocal() {
-    try { var raw = localStorage.getItem(LS_KEY); if (raw) { var o = JSON.parse(raw); COLS.forEach(function (c) { S[c] = o[c] || []; }); } } catch (e) { /* ignore */ }
+    try { var raw = localStorage.getItem(LS_KEY); if (raw) { var o = JSON.parse(raw); COLS.forEach(function (c) { S[c] = o[c] || []; }); S.eggs = o.eggs || []; } } catch (e) { /* ignore */ }
   }
   function stripId(obj) { var d = {}; Object.keys(obj).forEach(function (k) { if (k !== 'id') d[k] = obj[k]; }); return d; }
   function saveDoc(col, obj) {
@@ -580,7 +580,14 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       return p.then(function () { return db.collection(col).doc(d.id).set(stripId(d)).then(function () { n++; }).catch(function () { /* skip */ }); });
     }, Promise.resolve()).then(function () { return n; });
   }
+  function subscribeEggs() {
+    S.eggErr = false;
+    var u = db.collection('eggs').onSnapshot(function (snap) { S.eggs = snap.docs.map(function (d) { var o = Object.assign({}, d.data() || {}); o.id = d.id; return o; }); S.eggErr = false; render(); },
+      function () { S.eggErr = true; render(); });
+    if (typeof u === 'function') UNSUBS.push(u);
+  }
   function subscribe() {
+    subscribeEggs();
     var got = {}, timer = setTimeout(function () { if (!S.loaded) { S.note = 'Data not received yet. Check whether internet is on.'; render(); } }, 10000);
     (SUBCOLS || COLS).forEach(function (col) {
       db.collection(col).onSnapshot(function (snap) {
@@ -1041,6 +1048,98 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     if (exs.length) h += '<div class="sec"><h2>Expense</h2></div><div class="tablewrap"><table><tbody>' + exs.map(function (x) { return '<tr><td>' + esc(x.cat || '') + (x.note ? '<div class="pct">' + esc(x.note) + '</div>' : '') + '</td><td class="n">' + qf(x.amount) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     return h;
   }
+
+  /* ================= Egg business: kept completely apart from food sale / profit ================= */
+  var EGG_COST_CATS = ['Feed', 'Medicine', 'Labour', 'Hens / chicks', 'Other'];
+  function eggMe() { return OWNER ? '' : meStaffId(); }
+  function eggSum(list) {
+    var o = { sale: 0, paid: 0, credit: 0, cost: 0, qty: 0, pay: 0 };
+    list.forEach(function (e) {
+      var a = Number(e.amount) || 0;
+      if (e.kind === 'sale') { o.sale += a; o.paid += Number(e.paid) || 0; o.qty += (Number(e.qty) || 0) * (e.unit === 'Tray' ? 30 : 1); }
+      else if (e.kind === 'cost') o.cost += a;
+      else if (e.kind === 'pay') o.pay += a;
+    });
+    o.cash = o.paid + o.pay; o.credit = o.sale - o.paid;
+    return o;
+  }
+  function eggRow(e) {
+    var a = Number(e.amount) || 0, st = e.staffId ? staffName(e.staffId) : '';
+    var mine = OWNER || (e.by && e.by === S.user) || (e.staffId && e.staffId === meStaffId());
+    var title = e.kind === 'sale' ? '🥚 ' + esc(e.buyer || 'Egg sale') + ' <span class="muted sm">· ' + qf(e.qty) + ' ' + esc(e.unit || 'Egg') + ' × ' + fmt(e.rate) + '</span>'
+      : e.kind === 'cost' ? '<span class="chip owe">' + esc(e.cat || 'Cost') + '</span> ' + esc(e.qty ? qf(e.qty) + ' ' + (e.unit || '') : '')
+      : '💰 ' + esc(e.buyer || 'Buyer') + ' <span class="muted sm">· cash received</span>';
+    var sub = e.kind === 'sale' ? (Number(e.paid) > 0 ? 'Paid ' + fmt(e.paid) : '') + ((a - (Number(e.paid) || 0)) > 0.004 ? ' · Credit ' + fmt(a - (Number(e.paid) || 0)) : '') : '';
+    return '<li class="row-item"><div class="ri-main"><div class="ri-top">' + title + '</div><div class="muted sm">' + esc([sub, e.note, st].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div class="ri-side"><div class="amt ' + (e.kind === 'cost' ? 'ret' : '') + '">' + (e.kind === 'cost' ? '−' : '') + fmt(a) + '</div>' + (mine ? delBtn('eggs', e.id) : '') + '</div></li>';
+  }
+  function staffName(id) { for (var i = 0; i < S.staff.length; i++) if (S.staff[i].id === id) return S.staff[i].name || ''; return ''; }
+  function vEgg() {
+    var d = S.date, me = meStaffId();
+    var all = S.eggs.filter(function (e) { return e.date === d; }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    var list = OWNER ? all : all.filter(function (e) { return (e.by && e.by === S.user) || (e.staffId && e.staffId === me); }), sm = eggSum(list);
+    var h = '<div class="sec" style="margin-top:0"><h1 class="page-title">🥚 Egg sale</h1><button class="btn sm" data-act="egg-back">← Today</button></div>' + dateBar();
+    if (S.eggErr) h += '<div class="banner">Egg data cannot be read. Owner: add the "eggs" line in Firebase rules (see update note), then Publish.</div>';
+    h += '<div class="hint muted sm" style="margin-bottom:8px">Egg entries are separate. They never count in food sale, profit or cash in hand.</div>';
+    h += '<section class="dash14">' + dashTile('Egg sale', fmt(sm.sale), 'main') + dashTile('Cash received', fmt(sm.cash), 'ok') + dashTile('Credit', fmt(sm.credit), 'due') + (OWNER ? dashTile('Feed / cost', fmt(sm.cost), '') : '') + '</section>';
+    h += '<div class="actions-row"><button class="btn primary" data-act="egg-sale">+ Egg sale</button><button class="btn" data-act="egg-cost">+ Feed / cost</button><button class="btn" data-act="egg-pay">+ Cash from buyer</button></div>';
+    h += '<div class="sec"><h2>Entries · ' + list.length + '</h2></div>' + (list.length ? '<ul class="list">' + list.map(eggRow).join('') + '</ul>' : '<div class="empty">No egg entries on this day.</div>');
+    return h;
+  }
+  function eggBuyers() {
+    var m = {}; S.eggs.forEach(function (e) { if (e.buyer) m[e.buyer] = 1; }); S.shops.forEach(function (sh) { m[sh.name] = 1; });
+    return Object.keys(m).sort().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+  }
+  function openEggSale() {
+    var h = '<form id="eggSaleForm" autocomplete="off"><h2 id="ptitle">🥚 Egg sale</h2>' +
+      '<label class="l" for="eg_buyer">Buyer</label><input id="eg_buyer" list="eg_buyers" type="text" placeholder="Name / shop" required><datalist id="eg_buyers">' + eggBuyers() + '</datalist>' +
+      '<div class="f2"><div><label class="l" for="eg_qty">Quantity</label><input id="eg_qty" type="number" inputmode="decimal" min="0" step="any" required></div>' +
+      '<div><label class="l" for="eg_unit">Unit</label><select id="eg_unit"><option>Egg</option><option>Tray</option></select></div></div>' +
+      '<div class="f2"><div><label class="l" for="eg_rate">Rate per unit (₹)</label><input id="eg_rate" type="number" inputmode="decimal" min="0" step="any" required></div>' +
+      '<div><label class="l" for="eg_amt">Amount (₹)</label><input id="eg_amt" type="number" inputmode="decimal" min="0" step="any"></div></div>' +
+      '<label class="l" for="eg_paid">Cash received now (₹)</label><input id="eg_paid" type="number" inputmode="decimal" min="0" step="any" placeholder="0 = all on credit">' +
+      '<label class="l" for="eg_date">Date</label><input id="eg_date" type="date" value="' + S.date + '" required>' +
+      '<label class="l" for="eg_note">Note</label><input id="eg_note" type="text">' + FA() + '</form>';
+    openSheet(h, 'eg_buyer');
+  }
+  function openEggCost() {
+    var h = '<form id="eggCostForm" autocomplete="off"><h2 id="ptitle">Feed / cost</h2>' +
+      '<label class="l" for="ec_cat">Type</label><select id="ec_cat">' + EGG_COST_CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' +
+      '<div class="f2"><div><label class="l" for="ec_qty">Quantity (optional)</label><input id="ec_qty" type="number" inputmode="decimal" min="0" step="any"></div>' +
+      '<div><label class="l" for="ec_unit">Unit</label><input id="ec_unit" type="text" placeholder="bag / kg"></div></div>' +
+      '<label class="l" for="ec_amt">Amount (₹)</label><input id="ec_amt" type="number" inputmode="decimal" min="0" step="any" required>' +
+      '<label class="l" for="ec_date">Date</label><input id="ec_date" type="date" value="' + S.date + '" required>' +
+      '<label class="l" for="ec_note">Note</label><input id="ec_note" type="text">' + FA() + '</form>';
+    openSheet(h, 'ec_amt');
+  }
+  function openEggPay() {
+    var h = '<form id="eggPayForm" autocomplete="off"><h2 id="ptitle">💰 Cash from buyer</h2>' +
+      '<label class="l" for="ep_buyer">Buyer</label><input id="ep_buyer" list="ep_buyers" type="text" required><datalist id="ep_buyers">' + eggBuyers() + '</datalist>' +
+      '<label class="l" for="ep_amt">Amount received (₹)</label><input id="ep_amt" type="number" inputmode="decimal" min="0" step="any" required>' +
+      '<label class="l" for="ep_date">Date</label><input id="ep_date" type="date" value="' + S.date + '" required>' + FA() + '</form>';
+    openSheet(h, 'ep_buyer');
+  }
+  document.addEventListener('input', function (ev) {
+    var t = ev.target; if (!t || (t.id !== 'eg_qty' && t.id !== 'eg_rate' && t.id !== 'eg_amt')) return;
+    var q = document.getElementById('eg_qty'), r = document.getElementById('eg_rate'), a = document.getElementById('eg_amt');
+    if (t.id !== 'eg_amt') { var v = (parseFloat(q.value) || 0) * (parseFloat(r.value) || 0); a.value = v ? String(Math.round(v * 100) / 100) : ''; }
+  });
+  function vEggReport() {
+    if (!OWNER) return '<div class="empty">Only the owner can see this.</div>';
+    var es = S.eggs.filter(function (e) { return inR(e.date); }), sm = eggSum(es), profit = sm.sale - sm.cost;
+    var h = rangeBar() + '<section class="dash14">' + dashTile('Egg sale', fmt(sm.sale), 'main') + dashTile('Feed / cost', fmt(sm.cost), '') + dashTile(profit < 0 ? 'Loss' : 'Profit', fmt(Math.abs(profit)), profit < 0 ? 'due' : 'ok') + dashTile('Cash received', fmt(sm.cash), 'ok') + dashTile('Credit given', fmt(sm.credit), 'due') + dashTile('Eggs sold', qf(sm.qty), '') + '</section>';
+    h += '<div class="hint muted sm">Egg business only. Not included in food sale, profit or cash in hand.</div>';
+    var by = {}; es.forEach(function (e) { (by[e.date] || (by[e.date] = [])).push(e); });
+    var ds = Object.keys(by).sort().reverse();
+    h += '<div class="sec"><h2>Day by day</h2></div>' + (ds.length ? '<div class="tablewrap"><table><thead><tr><th>Date</th><th class="n">Sale</th><th class="n">Cost</th><th class="n">Profit</th></tr></thead><tbody>' + ds.map(function (d) { var o = eggSum(by[d]), p = o.sale - o.cost; return '<tr><td>' + esc(fdate(d)) + '</td><td class="n">' + qf(o.sale) + '</td><td class="n">' + qf(o.cost) + '</td><td class="n" style="font-weight:700;color:' + (p < 0 ? 'var(--due)' : 'inherit') + '">' + (p < 0 ? '−' : '') + qf(Math.abs(p)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">No egg entries in this period.</div>');
+    var cats = {}; es.forEach(function (e) { if (e.kind === 'cost') { var o = cats[e.cat || 'Other'] || (cats[e.cat || 'Other'] = { amt: 0, q: 0, u: '' }); o.amt += Number(e.amount) || 0; o.q += Number(e.qty) || 0; if (e.unit) o.u = e.unit; } });
+    var ck = Object.keys(cats).sort(function (a, b) { return cats[b].amt - cats[a].amt; });
+    if (ck.length) h += '<div class="sec"><h2>Feed / cost by type</h2></div><div class="tablewrap"><table><tbody>' + ck.map(function (k) { var o = cats[k]; return '<tr><td>' + esc(k) + (o.q ? '<div class="pct">' + qf(o.q) + ' ' + esc(o.u) + '</div>' : '') + '</td><td class="n">' + qf(o.amt) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    var bal = {}; S.eggs.forEach(function (e) { if (!e.buyer) return; var o = bal[e.buyer] || (bal[e.buyer] = 0), a = Number(e.amount) || 0; if (e.kind === 'sale') bal[e.buyer] = o + a - (Number(e.paid) || 0); else if (e.kind === 'pay') bal[e.buyer] = o - a; });
+    var bk = Object.keys(bal).filter(function (k) { return bal[k] > 0.004; }).sort(function (a, b) { return bal[b] - bal[a]; }), tb = 0; bk.forEach(function (k) { tb += bal[k]; });
+    h += '<div class="sec"><h2>Buyers owing · ' + fmt(tb) + '</h2></div>' + (bk.length ? '<div class="tablewrap"><table><tbody>' + bk.map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="n" style="font-weight:700;color:var(--due)">' + qf(bal[k]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="muted sm">Nobody owes.</div>');
+    return h;
+  }
   function vNoBuy() {
     if (!OWNER) return '<div class="empty">Only the owner can see this.</div>';
     var groups = {}, any = false;
@@ -1067,11 +1166,11 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     return h + '<p class="muted sm">Remove only takes the shop off the route. The shop, its balance and old entries stay (Shops tab). Keep starts the count again from today.</p>';
   }
   function vReport() {
-    var seg = '<div class="chips" style="margin-bottom:12px">' + (OWNER ? [['dash', 'Dashboard'], ['close', 'Day close'], ['day', 'Staff day'], ['sum', 'Statement'], ['profit', 'Profit'], ['shopbal', 'Shop balance'], ['stockv', 'Stock value'], ['nobuy', 'Not buying'], ['route', 'Route'], ['exp', 'Expense'], ['backup', 'Backup']] : [['day', 'My day']]).map(function (f) {
+    var seg = '<div class="chips" style="margin-bottom:12px">' + (OWNER ? [['dash', 'Dashboard'], ['close', 'Day close'], ['day', 'Staff day'], ['sum', 'Statement'], ['profit', 'Profit'], ['shopbal', 'Shop balance'], ['stockv', 'Stock value'], ['egg', '🥚 Egg report'], ['nobuy', 'Not buying'], ['route', 'Route'], ['exp', 'Expense'], ['backup', 'Backup']] : [['day', 'My day']]).map(function (f) {
       return '<button class="filter" data-act="rsub" data-s="' + f[0] + '" aria-pressed="' + (S.rsub === f[0]) + '">' + f[1] + '</button>';
     }).join('') + '</div>';
     if (!OWNER) S.rsub = 'day';
-    var body = S.rsub === 'day' ? vDay() : S.rsub === 'dash' ? vDash() : S.rsub === 'backup' ? vBackup() : S.rsub === 'nobuy' ? vNoBuy() : S.rsub === 'shopbal' ? vShopBal() : S.rsub === 'stockv' ? vStockVal() : S.rsub === 'close' ? vClose() : rangeBar() + (S.rsub === 'profit' ? vProfit() : S.rsub === 'exp' ? vExp() : S.rsub === 'route' ? vRouteReport() : vSum());
+    var body = S.rsub === 'egg' ? vEggReport() : S.rsub === 'day' ? vDay() : S.rsub === 'dash' ? vDash() : S.rsub === 'backup' ? vBackup() : S.rsub === 'nobuy' ? vNoBuy() : S.rsub === 'shopbal' ? vShopBal() : S.rsub === 'stockv' ? vStockVal() : S.rsub === 'close' ? vClose() : rangeBar() + (S.rsub === 'profit' ? vProfit() : S.rsub === 'exp' ? vExp() : S.rsub === 'route' ? vRouteReport() : vSum());
     return '<h1 class="page-title" style="margin-bottom:10px">Report</h1>' + seg + body;
   }
 
@@ -1946,7 +2045,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v2.7', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v2.8', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -2022,13 +2121,13 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
 
   render = function () {
     var navs = navItems().map(function (x) { return x[0]; });
-    if (navs.indexOf(S.tab) < 0 && ['orders', 'staff', 'report'].indexOf(S.tab) < 0) S.tab = navs[0];
+    if (navs.indexOf(S.tab) < 0 && ['orders', 'staff', 'report', 'egg'].indexOf(S.tab) < 0) S.tab = navs[0];
     if (!OWNER && S.tab === 'staff') S.tab = navs[0];
     var a = document.activeElement, fid = a && a.id && $('#app').contains(a) ? a.id : null;
     var ss = null; try { ss = fid ? a.selectionStart : null; } catch (e) { ss = null; }
     var body; try {
     body = S.tab === 'today' ? vToday() : S.tab === 'shops' ? (S.shopId ? vShop() : S.shopsView === 'routes' ? vRoutes() : S.shopsView === 'edit' ? vShopsEdit() : vShops()) :
-      S.tab === 'stock' ? vStock() : S.tab === 'orders' ? vOrders() : S.tab === 'staff' ? vStaff() : S.tab === 'more' ? vMore() : S.tab === 'mine' ? vMine() : S.tab === 'tasks' ? vTasks() : vReport();
+      S.tab === 'stock' ? vStock() : S.tab === 'orders' ? vOrders() : S.tab === 'staff' ? vStaff() : S.tab === 'more' ? vMore() : S.tab === 'mine' ? vMine() : S.tab === 'tasks' ? vTasks() : S.tab === 'egg' ? vEgg() : vReport();
     } catch (err) { body = '<div class="banner" style="white-space:pre-wrap">This page could not open.\nError: ' + esc(err && err.message) + '\n' + esc(String(err && err.stack || '').split('\n').slice(0, 3).join('\n')) + '</div>'; }
     var me = myStaff(), hello = OWNER ? 'Owner' : me ? me.name : '';
     $('#app').innerHTML = '<div class="wrap"><div class="top"><div class="brandrow"><img class="logo" src="' + LOGO + '" alt="Thanima Foods"><span class="brand">Food Agency</span></div>' +
@@ -2080,6 +2179,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     h += '<section class="dash14">' + dashTile('Sale', fmt(sm.sale), 'main') + dashTile('Cash received', fmt(sm.payment), 'ok') + dashTile('Credit', fmt(credit), 'due') +
       dashTile('Receivable', fmt(rec), 'due') + dashTile('Return', fmt(sm['return']), 'ret') +
       '<div class="dt"><small>' + tx('Expense') + '</small><b class="num">' + fmt(ex) + '</b><button class="xbtn" data-act="add-exp">' + tx('+ Expense') + '</button></div></section>';
+    h += '<button type="button" class="btn block" data-act="egg-open" style="margin:8px 0">🥚 Egg sale &amp; feed (separate from food sale)</button>';
     if (OWNER) h += '<div class="cashline ' + (cash < 0 ? 'neg' : '') + '"><span>' + tx('Cash in hand') + ' <i>(' + tx('Cash received') + ' − ' + tx('Expense') + ')</i></span><b class="num">' + (cash < 0 ? '−' : '') + fmt(cash) + '</b></div>';
 
     var ptot = 0, pdone = 0, pnext = null;
@@ -3072,7 +3172,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     if (!dl) { toast('Download is not available here'); return; }
     var name, data;
     if (kind === 'all') {
-      var o = { app: 'thanima-food-agency', exportedAt: new Date().toISOString() }; COLS.forEach(function (c) { o[c] = S[c]; });
+      var o = { app: 'thanima-food-agency', exportedAt: new Date().toISOString(), eggs: S.eggs }; COLS.forEach(function (c) { o[c] = S[c]; });
       name = 'thanima-backup-' + todayStr() + '.json'; data = JSON.stringify(o);
     } else {
       var rows;
@@ -3157,6 +3257,11 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       case 'edit-item': openItemSheet(el.dataset.id); break;
       case 'add-move': openMove(el.dataset.item, el.dataset.kind); break;
       case 'add-exp': openExp(el.dataset.route); break;
+      case 'egg-open': S.tab = 'egg'; render(); window.scrollTo(0, 0); break;
+      case 'egg-back': S.tab = 'today'; render(); break;
+      case 'egg-sale': openEggSale(); break;
+      case 'egg-cost': openEggCost(); break;
+      case 'egg-pay': openEggPay(); break;
       case 'wa': openWa(el.dataset.id); break;
       case 'day-report': openDayReport(); break;
       case 'refresh': refreshSync(true); break;
@@ -3401,6 +3506,21 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       var pa = num('p_amt'); if (pa <= 0) return fail('Enter the amount correctly');
       saveDoc('payouts', { id: uid(), staffId: f.dataset.staff, kind: f.querySelector('input[name=p_kind]:checked').value, amount: pa, date: document.getElementById('p_date').value || todayStr(), note: document.getElementById('p_note').value.trim(), createdAt: Date.now() })
         .then(function (ok) { done(ok, 'Saved'); });
+    } else if (f.id === 'eggSaleForm') {
+      var gq = parseFloat(document.getElementById('eg_qty').value) || 0, gr = parseFloat(document.getElementById('eg_rate').value) || 0, ga = parseFloat(document.getElementById('eg_amt').value) || Math.round(gq * gr * 100) / 100, gp = parseFloat(document.getElementById('eg_paid').value) || 0;
+      var gb = document.getElementById('eg_buyer').value.trim();
+      if (!gb || gq <= 0 || ga <= 0) return fail('Enter buyer, quantity and rate');
+      if (gp > ga) return fail('Cash received is more than the amount');
+      saveDoc('eggs', { id: uid(), kind: 'sale', buyer: gb, qty: gq, unit: document.getElementById('eg_unit').value, rate: gr, amount: ga, paid: gp, date: document.getElementById('eg_date').value || S.date, note: document.getElementById('eg_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() })
+        .then(function (ok) { done(ok, 'Egg sale saved'); });
+    } else if (f.id === 'eggCostForm') {
+      var ka = parseFloat(document.getElementById('ec_amt').value) || 0; if (ka <= 0) return fail('Enter the amount correctly');
+      saveDoc('eggs', { id: uid(), kind: 'cost', cat: document.getElementById('ec_cat').value, qty: parseFloat(document.getElementById('ec_qty').value) || 0, unit: document.getElementById('ec_unit').value.trim(), amount: ka, date: document.getElementById('ec_date').value || S.date, note: document.getElementById('ec_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() })
+        .then(function (ok) { done(ok, 'Saved'); });
+    } else if (f.id === 'eggPayForm') {
+      var pa = parseFloat(document.getElementById('ep_amt').value) || 0, pb = document.getElementById('ep_buyer').value.trim(); if (pa <= 0 || !pb) return fail('Enter buyer and amount');
+      saveDoc('eggs', { id: uid(), kind: 'pay', buyer: pb, amount: pa, date: document.getElementById('ep_date').value || S.date, staffId: eggMe(), by: S.user || '', createdAt: Date.now() })
+        .then(function (ok) { done(ok, 'Saved'); });
     } else if (f.id === 'expForm') {
       var xs = [];
       CATS.forEach(function (c, k) { var v = parseFloat(document.getElementById('x_a' + k).value) || 0; if (v > 0) xs.push({ c: c, v: v }); });
@@ -3576,7 +3696,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     });
     auth.onAuthStateChanged(function (user) {
       UNSUBS.forEach(function (u) { try { u(); } catch (e) { /* ignore */ } }); UNSUBS = [];
-      if (!user) { db = null; S.loaded = false; S.user = ''; S.mode = 'loading'; COLS.forEach(function (c) { S[c] = []; }); login.hidden = false; render(); return; }
+      if (!user) { db = null; S.loaded = false; S.user = ''; S.mode = 'loading'; COLS.forEach(function (c) { S[c] = []; }); S.eggs = []; login.hidden = false; render(); return; }
       ready.then(function () {
         OWNER = !!cfg.ownerEmail && String(user.email || '').toLowerCase() === toEmail(cfg.ownerEmail);
         SUBCOLS = OWNER ? COLS : COLS.filter(function (c) { return c !== 'payouts' && c !== 'staffpay' && c !== 'team'; });
