@@ -1,5 +1,5 @@
 // Thanima Food Agency - offline cache. Network first (always the newest app when online), cache when offline.
-const CACHE = 'thanima-v2-9';
+const CACHE = 'thanima-v3-0';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', (e) => {
   const SDK = ['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];

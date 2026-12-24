@@ -1053,6 +1053,18 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
      docs in collection 'eggs', told apart by kind: cust (buyer), prod (egg product), farm (eggs from farm),
      sale, pay (cash from buyer), cost (feed etc.) */
   var EGG_COST_CATS = ['Feed', 'Medicine', 'Labour', 'Hens / chicks', 'Other'];
+  var EGG_EDIT = '';
+  function eggKeep(f, o) { var old = f.dataset.eid ? S.eggs.filter(function (x) { return x.id === f.dataset.eid; })[0] : null; if (old) { o.staffId = old.staffId || ''; o.by = old.by || ''; o.createdAt = old.createdAt || o.createdAt; } return o; }
+  function eggEditBtn(e) { return canEggRow(e) ? '<button class="btn sm" data-act="egg-edit" data-id="' + esc(e.id) + '">Edit</button> ' : ''; }
+  function eggEdit(x) {
+    var f, set = function (id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+    EGG_EDIT = x.id;
+    if (x.kind === 'sale') { openEggSale(x.buyer); f = document.getElementById('eggSaleForm'); set('eg_prod', x.productId || '_egg'); set('eg_qty', x.qty); set('eg_rate', x.rate); set('eg_amt', x.amount); set('eg_paid', x.paid || ''); set('eg_date', x.date); set('eg_note', x.note); eggBalHint(); }
+    else if (x.kind === 'farm') { openEggFarm(); f = document.getElementById('eggFarmForm'); set('ef_qty', x.qty); set('ef_broken', x.broken || ''); set('ef_date', x.date); set('ef_note', x.note); }
+    else if (x.kind === 'cost') { openEggCost(); f = document.getElementById('eggCostForm'); set('ec_cat', x.cat); set('ec_qty', x.qty || ''); set('ec_unit', x.unit); set('ec_amt', x.amount); set('ec_date', x.date); set('ec_note', x.note); }
+    else if (x.kind === 'pay') { openEggPay(x.buyer); f = document.getElementById('eggPayForm'); set('ep_amt', x.amount); set('ep_date', x.date); }
+    if (f) { f.dataset.eid = x.id; var h = document.getElementById('ptitle'); if (h) h.textContent = 'Edit · ' + h.textContent; }
+  }
   function eggMe() { return OWNER ? '' : meStaffId(); }
   function staffName(id) { for (var i = 0; i < S.staff.length; i++) if (S.staff[i].id === id) return S.staff[i].name || ''; return ''; }
   function eggOf(kind) { return S.eggs.filter(function (e) { return e.kind === kind; }); }
@@ -1061,8 +1073,8 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function eggProd(id) { var p = eggProds(); for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return p[0]; }
   function eggPer(e) { return Number(e.per) || (e.unit === 'Tray' ? 30 : 1); }
   function buyerKey(e) { return e.buyerId || (e.buyer ? 'n:' + String(e.buyer).toLowerCase() : ''); }
-  function buyerBalance(key) {
-    var b = 0; S.eggs.forEach(function (e) { if (buyerKey(e) !== key) return; var a = Number(e.amount) || 0; if (e.kind === 'sale') b += a - (Number(e.paid) || 0); else if (e.kind === 'pay') b -= a; });
+  function buyerBalance(key, skip) {
+    var b = 0; S.eggs.forEach(function (e) { if (e.id === skip || buyerKey(e) !== key) return; var a = Number(e.amount) || 0; if (e.kind === 'sale') b += a - (Number(e.paid) || 0); else if (e.kind === 'pay') b -= a; });
     return b;
   }
   function eggSum(list) {
@@ -1087,7 +1099,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     else if (e.kind === 'farm') { title = '🐔 Eggs from farm <span class="muted sm">· ' + qf(e.qty) + (Number(e.broken) ? ' (broken ' + qf(e.broken) + ')' : '') + '</span>'; amt = qf(e.qty); }
     else return '';
     return '<li class="row-item"><div class="ri-main"><div class="ri-top">' + title + '</div><div class="muted sm">' + esc([sub, e.note, st].filter(Boolean).join(' · ')) + '</div></div>' +
-      '<div class="ri-side"><div class="amt ' + (e.kind === 'cost' ? 'ret' : '') + '">' + amt + '</div>' + (canEggRow(e) ? delBtn('eggs', e.id) : '') + '</div></li>';
+      '<div class="ri-side"><div class="amt ' + (e.kind === 'cost' ? 'ret' : '') + '">' + amt + '</div>' + eggEditBtn(e) + (canEggRow(e) ? delBtn('eggs', e.id) : '') + '</div></li>';
   }
   function vEgg() {
     var v = S.eggView || 'day';
@@ -1166,7 +1178,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function eggBalHint() {
     var el = document.getElementById('eg_bal'); if (!el) return;
     var b = eggBuyerId(document.getElementById('eg_buyer').value), amt = parseFloat(document.getElementById('eg_amt').value) || 0, paid = parseFloat(document.getElementById('eg_paid').value) || 0;
-    var old = b ? buyerBalance(b.id) : 0;
+    var old = b ? buyerBalance(b.id, EGG_EDIT) : 0;
     el.textContent = (b ? 'Old balance ' + fmt(old) + ' → new balance ' + fmt(old + amt - paid) : (amt ? 'New buyer. Balance after this: ' + fmt(amt - paid) : ''));
   }
   function openEggFarm() {
@@ -2140,7 +2152,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v2.9', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v3.0', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -3354,10 +3366,11 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       case 'add-exp': openExp(el.dataset.route); break;
       case 'egg-open': S.tab = 'egg'; S.eggView = 'day'; render(); window.scrollTo(0, 0); break;
       case 'egg-back': S.tab = 'today'; render(); break;
-      case 'egg-sale': openEggSale(el.dataset.buyer); break;
-      case 'egg-cost': openEggCost(); break;
-      case 'egg-pay': openEggPay(el.dataset.buyer); break;
-      case 'egg-farm': openEggFarm(); break;
+      case 'egg-sale': EGG_EDIT = ''; openEggSale(el.dataset.buyer); break;
+      case 'egg-cost': EGG_EDIT = ''; openEggCost(); break;
+      case 'egg-pay': EGG_EDIT = ''; openEggPay(el.dataset.buyer); break;
+      case 'egg-farm': EGG_EDIT = ''; openEggFarm(); break;
+      case 'egg-edit': eggEdit(S.eggs.filter(function (x) { return x.id === el.dataset.id; })[0]); break;
       case 'egg-buyers': S.eggView = 'buyers'; render(); window.scrollTo(0, 0); break;
       case 'egg-buyer': S.eggView = 'buyer'; S.eggBuyer = el.dataset.id; render(); window.scrollTo(0, 0); break;
       case 'egg-day': S.eggView = 'day'; render(); break;
@@ -3616,20 +3629,20 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       if (!gb || gq <= 0 || ga <= 0) return fail('Enter buyer, quantity and rate');
       if (gp > ga) return fail('Cash received is more than the amount');
       var gbb = ensureBuyer(gb);
-      saveDoc('eggs', { id: uid(), kind: 'sale', buyerId: gbb.id, buyer: gbb.name, productId: gpr.id === '_egg' ? '' : gpr.id, product: gpr.name, per: Number(gpr.per) || 1, qty: gq, unit: gpr.unit || 'Egg', rate: gr, amount: ga, paid: gp, date: document.getElementById('eg_date').value || S.date, note: document.getElementById('eg_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() })
+      saveDoc('eggs', eggKeep(f, { id: f.dataset.eid || uid(), kind: 'sale', buyerId: gbb.id, buyer: gbb.name, productId: gpr.id === '_egg' ? '' : gpr.id, product: gpr.name, per: Number(gpr.per) || 1, qty: gq, unit: gpr.unit || 'Egg', rate: gr, amount: ga, paid: gp, date: document.getElementById('eg_date').value || S.date, note: document.getElementById('eg_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() }))
         .then(function (ok) { done(ok, 'Egg sale saved'); });
     } else if (f.id === 'eggFarmForm') {
       var fq = parseFloat(document.getElementById('ef_qty').value) || 0; if (fq <= 0) return fail('Enter the number of eggs');
-      saveDoc('eggs', { id: uid(), kind: 'farm', qty: fq, broken: parseFloat(document.getElementById('ef_broken').value) || 0, date: document.getElementById('ef_date').value || S.date, note: document.getElementById('ef_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() })
+      saveDoc('eggs', eggKeep(f, { id: f.dataset.eid || uid(), kind: 'farm', qty: fq, broken: parseFloat(document.getElementById('ef_broken').value) || 0, date: document.getElementById('ef_date').value || S.date, note: document.getElementById('ef_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() }))
         .then(function (ok) { done(ok, 'Saved'); });
     } else if (f.id === 'eggCostForm') {
       var ka = parseFloat(document.getElementById('ec_amt').value) || 0; if (ka <= 0) return fail('Enter the amount correctly');
-      saveDoc('eggs', { id: uid(), kind: 'cost', cat: document.getElementById('ec_cat').value, qty: parseFloat(document.getElementById('ec_qty').value) || 0, unit: document.getElementById('ec_unit').value.trim(), amount: ka, date: document.getElementById('ec_date').value || S.date, note: document.getElementById('ec_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() })
+      saveDoc('eggs', eggKeep(f, { id: f.dataset.eid || uid(), kind: 'cost', cat: document.getElementById('ec_cat').value, qty: parseFloat(document.getElementById('ec_qty').value) || 0, unit: document.getElementById('ec_unit').value.trim(), amount: ka, date: document.getElementById('ec_date').value || S.date, note: document.getElementById('ec_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() }))
         .then(function (ok) { done(ok, 'Saved'); });
     } else if (f.id === 'eggPayForm') {
       var pa = parseFloat(document.getElementById('ep_amt').value) || 0, pb = document.getElementById('ep_buyer').value.trim(); if (pa <= 0 || !pb) return fail('Enter buyer and amount');
       var pbb = ensureBuyer(pb);
-      saveDoc('eggs', { id: uid(), kind: 'pay', buyerId: pbb.id, buyer: pbb.name, amount: pa, date: document.getElementById('ep_date').value || S.date, staffId: eggMe(), by: S.user || '', createdAt: Date.now() })
+      saveDoc('eggs', eggKeep(f, { id: f.dataset.eid || uid(), kind: 'pay', buyerId: pbb.id, buyer: pbb.name, amount: pa, date: document.getElementById('ep_date').value || S.date, staffId: eggMe(), by: S.user || '', createdAt: Date.now() }))
         .then(function (ok) { done(ok, 'Saved'); });
     } else if (f.id === 'eggBuyerForm') {
       var bn = document.getElementById('eb_name').value.trim(); if (!bn) return fail('Enter the name');
