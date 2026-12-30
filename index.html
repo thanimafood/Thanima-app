@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17692A"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Thanima"><style>:root{color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+<html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1D3F91"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Thanima"><style>:root{color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 /* ===== v14 ===== */
 .sno { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px; background: var(--accent); color: #fff; font-size: 12px; font-style: normal; font-weight: 700; margin-right: 8px; }
 .ver { font-size: 10px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
@@ -43,13 +43,13 @@
 <style>
 /* Layout: one narrow column, five-tab bottom bar, bottom sheets for every form. Built for a phone held in one hand at a shop counter. */
 :root {
-  --bg: #F4F7F5;
+  --bg: #F3F6FB;
   --surface: #FFFFFF;
-  --surface-2: #EBF1EE;
-  --fg: #14201C;
-  --muted: #566861;
-  --line: #D9E3DE;
-  --accent: #17692A;
+  --surface-2: #E8EEF7;
+  --fg: #121A2B;
+  --muted: #56637A;
+  --line: #D8E1EF;
+  --accent: #1D3F91;
   --accent-fg: #FFFFFF;
   --due: #A85A06;
   --due-bg: #FDF1DE;
@@ -70,15 +70,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0D1412; --surface: #151F1C; --surface-2: #1D2A26; --fg: #E8F0EC; --muted: #93A59E; --line: #2A3A35;
-    --accent: #7BD34F; --accent-fg: #0B2410; --due: #FBBF24; --due-bg: #2B2108; --ok: #4ADE80; --ok-bg: #0F2A1A;
+    --bg: #0C1220; --surface: #141C2E; --surface-2: #1C2740; --fg: #E8EEF8; --muted: #9AA8C2; --line: #2A3856;
+    --accent: #7FB2FF; --accent-fg: #07183A; --due: #FBBF24; --due-bg: #2B2108; --ok: #4ADE80; --ok-bg: #0F2A1A;
     --ret: #FB7185; --ret-bg: #331019; --owe: #93B4FF; --owe-bg: #18233F; --danger: #F87171; --nb: #F9A8D4; --nb-bg: #3A1530; --red: #F87171; --red-bg: #3B1414; --red-fg: #2B0A0A; --shadow: 0 -8px 30px rgba(0, 0, 0, .55);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0D1412; --surface: #151F1C; --surface-2: #1D2A26; --fg: #E8F0EC; --muted: #93A59E; --line: #2A3A35;
-  --accent: #7BD34F; --accent-fg: #0B2410; --due: #FBBF24; --due-bg: #2B2108; --ok: #4ADE80; --ok-bg: #0F2A1A;
+  --bg: #0C1220; --surface: #141C2E; --surface-2: #1C2740; --fg: #E8EEF8; --muted: #9AA8C2; --line: #2A3856;
+  --accent: #7FB2FF; --accent-fg: #07183A; --due: #FBBF24; --due-bg: #2B2108; --ok: #4ADE80; --ok-bg: #0F2A1A;
   --ret: #FB7185; --ret-bg: #331019; --owe: #93B4FF; --owe-bg: #18233F; --danger: #F87171; --nb: #F9A8D4; --nb-bg: #3A1530; --red: #F87171; --red-bg: #3B1414; --red-fg: #2B0A0A; --shadow: 0 -8px 30px rgba(0, 0, 0, .55);
   color-scheme: dark;
 }
@@ -251,7 +251,7 @@ tr.today td:first-child { color: var(--accent); font-weight: 700; }
 .bfoot { flex: none; border-top: 1px solid var(--line); background: var(--surface); padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); box-shadow: 0 -4px 14px rgba(0,0,0,.08); }
 .bfoot .ssum { margin-bottom: 8px; } .bfoot .srow { padding: 1px 0; font-size: 14px; } .bfoot .srow.big { font-size: 18px; }
 .bfoot .btn.primary { min-height: 50px; font-size: 17px; }
-.pcn { grid-column: 1 / -1; font-size: 12px; color: var(--muted); } .l_qty.pcs { border-color: #17692A; }
+.pcn { grid-column: 1 / -1; font-size: 12px; color: var(--muted); } .l_qty.pcs { border-color: #1D3F91; }
 .xrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; } .xrow label, .xrow span { font-size: 16px; font-weight: 600; } .xrow input { width: 44%; max-width: 180px; text-align: right; } .xtot { border-top: 1px solid var(--line); padding-top: 8px; }
 .kdone { display: none; } #sheet.typing .bfoot { display: none; } #sheet.typing .bscroll { padding-bottom: 30vh; }
 .line.it { display: grid; grid-template-columns: minmax(0, 1fr) 58px 66px 30px; gap: 6px; align-items: center; margin-bottom: 6px; }
@@ -311,29 +311,29 @@ tr.today td:first-child { color: var(--accent); font-weight: 700; }
 .loginbox .l2 { font-weight: 700; font-size: 14px; margin-top: 10px; }
 
 /* ===== v12: branded look, hero, compact shop tiles, dashboard ===== */
-:root { --gold: #E9A913; --gold-bg: #FFF4D6; --deep: #0F4D22; --deep-2: #2E8B3E; --lift: 0px; }
+:root { --gold: #E9A913; --gold-bg: #FFF4D6; --deep: #14265E; --deep-2: #2A6BC4; --lift: 0px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --gold: #F2B632; --gold-bg: #33290A; } }
 :root[data-theme="dark"] { --gold: #F2B632; --gold-bg: #33290A; }
 .wrap { padding-bottom: calc(96px + var(--lift, 0px)); }
 .nav { bottom: var(--lift, 0px); }
-.lifted .nav { margin-inline: 10px; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 6px 22px rgba(15, 77, 34, .22); }
+.lifted .nav { margin-inline: 10px; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 6px 22px rgba(20, 38, 94, .22); }
 .toast { bottom: calc(84px + var(--lift, 0px) + env(safe-area-inset-bottom, 0px)); }
 .liftbtn { margin-left: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; width: 30px; height: 26px; font-size: 14px; line-height: 1; color: var(--muted); }
 .sync { display: flex; align-items: center; }
 
 .page-title { letter-spacing: -.01em; }
-.hero { background: linear-gradient(135deg, var(--deep) 0%, #17692A 55%, var(--deep-2) 100%); color: #fff; border-radius: 20px; padding: 16px; margin-bottom: 12px; box-shadow: 0 8px 22px rgba(15, 77, 34, .28); position: relative; overflow: hidden; }
+.hero { background: linear-gradient(135deg, var(--deep) 0%, #1D3F91 55%, var(--deep-2) 100%); color: #fff; border-radius: 20px; padding: 16px; margin-bottom: 12px; box-shadow: 0 8px 22px rgba(20, 38, 94, .28); position: relative; overflow: hidden; }
 .hero::after { content: ""; position: absolute; right: -36px; top: -36px; width: 130px; height: 130px; border-radius: 50%; background: rgba(242, 182, 50, .22); }
 .hero-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; position: relative; z-index: 1; }
-.hero-top span { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #CFE8D3; font-weight: 600; }
+.hero-top span { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #CFDCF3; font-weight: 600; }
 .hero-top b { font-size: 32px; font-weight: 700; line-height: 1.1; }
 .hero-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; position: relative; z-index: 1; }
 .hero-row > div { background: rgba(255, 255, 255, .12); border-radius: 12px; padding: 8px 10px; min-width: 0; }
-.hero-row small { display: block; font-size: 11px; color: #CFE8D3; }
+.hero-row small { display: block; font-size: 11px; color: #CFDCF3; }
 .hero-row b { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 .hero-net { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, .35); position: relative; z-index: 1; }
 .hero-net span { font-size: 13px; color: #fff; }
-.hero-net i { font-style: normal; font-size: 11px; color: #CFE8D3; }
+.hero-net i { font-style: normal; font-size: 11px; color: #CFDCF3; }
 .hero-net b { font-size: 20px; color: #F9D56E; }
 .hero-net.neg b { color: #FFB4B4; }
 .ledger-strip > div { border-radius: 14px; }
@@ -500,8 +500,14 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   var byDate = function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0); };
   var byName = function (a, b) { return (a.name || '').localeCompare(b.name || '', 'ml'); };
 
+  function eggShopBal(shopId, d, incl) {
+    var t = 0; (S.eggs || []).forEach(function (e) {
+      if (e.shopId !== shopId) return; if (d && !(incl ? e.date <= d : e.date < d)) return;
+      var a = Number(e.amount) || 0; if (e.kind === 'ssale') t += a; else if (e.kind === 'sret' || e.kind === 'pay') t -= a;
+    }); return t;
+  }
   function balanceOf(shopId) {
-    var t = 0;
+    var t = eggShopBal(shopId);
     S.entries.forEach(function (e) { if (e.shopId === shopId) { var ty = TYPES[e.type]; if (ty) t += ty.sign * (Number(e.amount) || 0); } });
     return t;
   }
@@ -674,6 +680,12 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       else if (e.type === 'return') { o.ret += a; o.n++; (e.lines || []).forEach(function (l) { o.rets.push(l); }); }
       else if (e.type === 'nobuy') o.nobuy = e;
     });
+    (S.eggs || []).forEach(function (e) {
+      if (e.shopId !== shopId || e.date !== d) return; var a = Number(e.amount) || 0;
+      if (e.kind === 'ssale') { o.sale += a; o.n++; (e.lines || []).forEach(function (l) { o.items[l.i] = (o.items[l.i] || 0) + (Number(l.q) || 0); }); }
+      else if (e.kind === 'sret') { o.ret += a; o.n++; (e.lines || []).forEach(function (l) { o.rets.push(l); }); }
+      else if (e.kind === 'pay') { o.payment += a; o.n++; }
+    });
     o.status = o.sale > 0 ? 'sale' : o.nobuy ? 'nobuy' : (o.payment > 0 || o.ret > 0) ? 'other' : 'none';
     return o;
   }
@@ -717,7 +729,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var exs = S.expenses.filter(function (x) { return x.date === d; });
     var sm = sums(es), ex = totalExp(exs), cash = sm.payment - ex, o = overall();
     var wd = String(parse(d).getDay());
-    var rts = S.pick[d] ? S.routes.filter(function (r) { return S.pick[d].indexOf(r.id) >= 0; }).sort(byName) : S.routes.filter(function (r) { return routeDue(r, d) || routeStat(r, d).n > 0 || runOf(r.id, d) || S.extra[r.id + '|' + d]; }).sort(byName);
+    var rts = S.pick[d] ? S.routes.filter(function (r) { return S.pick[d].indexOf(r.id) >= 0; }).sort(byName) : S.routes.filter(function (r) { return routeDue(r, d) || routeStat(r, d).w > 0 || runOf(r.id, d) || S.extra[r.id + '|' + d]; }).sort(byName);
     var shown = {}; rts.forEach(function (r) { shown[r.id] = true; });
     var others = S.routes.filter(function (r) { return !shown[r.id]; }).sort(byName);
     var loose = S.shops.filter(function (s) {
@@ -1055,12 +1067,12 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   var EGG_COST_CATS = ['Feed', 'Medicine', 'Labour', 'Hens / chicks', 'Other'];
   var EGG_EDIT = '';
   function eggKeep(f, o) { var old = f.dataset.eid ? S.eggs.filter(function (x) { return x.id === f.dataset.eid; })[0] : null; if (old) { o.staffId = old.staffId || ''; o.by = old.by || ''; o.createdAt = old.createdAt || o.createdAt; } return o; }
-  function eggEditBtn(e) { return canEggRow(e) ? '<button class="btn sm" data-act="egg-edit" data-id="' + esc(e.id) + '">Edit</button> ' : ''; }
+  function eggEditBtn(e) { return canEggRow(e) && !e.shopId && !e.lines ? '<button class="btn sm" data-act="egg-edit" data-id="' + esc(e.id) + '">Edit</button> ' : ''; }
   function eggEdit(x) {
     var f, set = function (id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
     EGG_EDIT = x.id;
     if (x.kind === 'sale') { openEggSale(x.buyer); f = document.getElementById('eggSaleForm'); set('eg_prod', x.productId || '_egg'); set('eg_qty', x.qty); set('eg_rate', x.rate); set('eg_amt', x.amount); set('eg_paid', x.paid || ''); set('eg_date', x.date); set('eg_note', x.note); eggBalHint(); }
-    else if (x.kind === 'farm') { openEggFarm(); f = document.getElementById('eggFarmForm'); set('ef_qty', x.qty); set('ef_broken', x.broken || ''); set('ef_date', x.date); set('ef_note', x.note); }
+    else if (x.kind === 'farm') { openEggFarm(); f = document.getElementById('eggFarmForm'); set('ef_cage', x.cageId || ''); set('ef_qty', x.qty); set('ef_broken', x.broken || ''); set('ef_date', x.date); set('ef_note', x.note); }
     else if (x.kind === 'cost') { openEggCost(); f = document.getElementById('eggCostForm'); set('ec_cat', x.cat); set('ec_qty', x.qty || ''); set('ec_unit', x.unit); set('ec_amt', x.amount); set('ec_date', x.date); set('ec_note', x.note); }
     else if (x.kind === 'pay') { openEggPay(x.buyer); f = document.getElementById('eggPayForm'); set('ep_amt', x.amount); set('ep_date', x.date); }
     if (f) { f.dataset.eid = x.id; var h = document.getElementById('ptitle'); if (h) h.textContent = 'Edit · ' + h.textContent; }
@@ -1072,21 +1084,23 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function eggProds() { var p = eggOf('prod').sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); }); return p.length ? p : [{ id: '_egg', name: 'Egg', unit: 'Egg', per: 1, rate: 0 }]; }
   function eggProd(id) { var p = eggProds(); for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return p[0]; }
   function eggPer(e) { return Number(e.per) || (e.unit === 'Tray' ? 30 : 1); }
-  function buyerKey(e) { return e.buyerId || (e.buyer ? 'n:' + String(e.buyer).toLowerCase() : ''); }
+  function buyerKey(e) { return e.shopId ? 's:' + e.shopId : e.buyerId || (e.buyer ? 'n:' + String(e.buyer).toLowerCase() : ''); }
   function buyerBalance(key, skip) {
-    var b = 0; S.eggs.forEach(function (e) { if (e.id === skip || buyerKey(e) !== key) return; var a = Number(e.amount) || 0; if (e.kind === 'sale') b += a - (Number(e.paid) || 0); else if (e.kind === 'pay') b -= a; });
+    var b = 0; S.eggs.forEach(function (e) { if (e.id === skip || buyerKey(e) !== key) return; var a = Number(e.amount) || 0; if (e.kind === 'sale' || e.kind === 'ssale') b += a - (Number(e.paid) || 0); else if (e.kind === 'pay' || e.kind === 'sret') b -= a; });
     return b;
   }
   function eggSum(list) {
-    var o = { sale: 0, paid: 0, credit: 0, cost: 0, qty: 0, pay: 0, farm: 0, broken: 0 };
+    var o = { sale: 0, paid: 0, credit: 0, cost: 0, qty: 0, pay: 0, farm: 0, broken: 0, ret: 0 };
     list.forEach(function (e) {
       var a = Number(e.amount) || 0;
       if (e.kind === 'sale') { o.sale += a; o.paid += Number(e.paid) || 0; o.qty += (Number(e.qty) || 0) * eggPer(e); }
+      else if (e.kind === 'ssale') { o.sale += a; o.qty += Number(e.eggs) || 0; }
+      else if (e.kind === 'sret') o.ret += a;
       else if (e.kind === 'cost') o.cost += a;
       else if (e.kind === 'pay') o.pay += a;
       else if (e.kind === 'farm') { o.farm += Number(e.qty) || 0; o.broken += Number(e.broken) || 0; }
     });
-    o.cash = o.paid + o.pay; o.credit = o.sale - o.paid;
+    o.cash = o.paid + o.pay; o.credit = o.sale - o.ret - o.paid;
     return o;
   }
   function eggStock() { var o = eggSum(S.eggs); return o.farm - o.broken - o.qty; }
@@ -1094,9 +1108,11 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function eggRow(e) {
     var a = Number(e.amount) || 0, st = e.staffId ? staffName(e.staffId) : '', title, sub = '', amt = '';
     if (e.kind === 'sale') { title = '🥚 ' + esc(e.buyer || 'Egg sale') + ' <span class="muted sm">· ' + qf(e.qty) + ' ' + esc(e.unit || 'Egg') + ' × ' + fmt(e.rate) + '</span>'; var cr = a - (Number(e.paid) || 0); sub = (Number(e.paid) > 0 ? 'Paid ' + fmt(e.paid) : '') + (cr > 0.004 ? ' · Credit ' + fmt(cr) : ''); amt = fmt(a); }
+    else if (e.kind === 'ssale') { title = '🥚 ' + esc(e.buyer || 'Shop') + ' <span class="muted sm">· ' + esc((e.lines || []).map(function (l) { return itemName(l.i) + ' × ' + qf(l.q); }).join(', ')) + '</span>'; sub = 'From shop bill'; amt = fmt(a); }
+    else if (e.kind === 'sret') { title = '↩ ' + esc(e.buyer || 'Shop') + ' <span class="muted sm">· return (damaged) · ' + esc((e.lines || []).map(function (l) { return itemName(l.i) + ' × ' + qf(l.q); }).join(', ')) + '</span>'; amt = '−' + fmt(a); }
     else if (e.kind === 'cost') { title = '<span class="chip owe">' + esc(e.cat || 'Cost') + '</span> ' + esc(e.qty ? qf(e.qty) + ' ' + (e.unit || '') : ''); amt = '−' + fmt(a); }
     else if (e.kind === 'pay') { title = '💰 ' + esc(e.buyer || 'Buyer') + ' <span class="muted sm">· cash received</span>'; amt = fmt(a); }
-    else if (e.kind === 'farm') { title = '🐔 Eggs from farm <span class="muted sm">· ' + qf(e.qty) + (Number(e.broken) ? ' (broken ' + qf(e.broken) + ')' : '') + '</span>'; amt = qf(e.qty); }
+    else if (e.kind === 'farm') { title = '🐔 ' + (e.cage ? 'Cage ' + esc(e.cage) : 'Eggs from farm') + ' <span class="muted sm">· ' + qf(e.qty) + (Number(e.broken) ? ' (broken ' + qf(e.broken) + ')' : '') + '</span>'; amt = qf(e.qty); }
     else return '';
     return '<li class="row-item"><div class="ri-main"><div class="ri-top">' + title + '</div><div class="muted sm">' + esc([sub, e.note, st].filter(Boolean).join(' · ')) + '</div></div>' +
       '<div class="ri-side"><div class="amt ' + (e.kind === 'cost' ? 'ret' : '') + '">' + amt + '</div>' + eggEditBtn(e) + (canEggRow(e) ? delBtn('eggs', e.id) : '') + '</div></li>';
@@ -1106,16 +1122,17 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     if (v === 'buyers') return vEggBuyers();
     if (v === 'buyer') return vEggBuyer(S.eggBuyer);
     if (v === 'prods') return vEggProds();
+    if (v === 'cages') return vEggCages();
     var d = S.date, me = meStaffId();
-    var all = S.eggs.filter(function (e) { return e.date === d && ['sale', 'cost', 'pay', 'farm'].indexOf(e.kind) >= 0; }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    var all = S.eggs.filter(function (e) { return e.date === d && ['sale', 'ssale', 'sret', 'cost', 'pay', 'farm'].indexOf(e.kind) >= 0; }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
     var list = OWNER ? all : all.filter(function (e) { return canEggRow(e); }), sm = eggSum(OWNER ? all : list);
     var h = '<div class="sec" style="margin-top:0"><h1 class="page-title">🥚 Egg sale</h1><button class="btn sm" data-act="egg-back">← Today</button></div>' + dateBar();
     if (S.eggErr) h += '<div class="banner">Egg data cannot be read. Owner: add the "eggs" line in Firebase rules, then Publish.</div>';
-    h += '<section class="dash14">' + dashTile('Farm eggs today', qf(sm.farm), 'main') + dashTile('Sold today', qf(sm.qty), '') + dashTile('Egg stock', qf(eggStock()), eggStock() < 0 ? 'due' : 'ok') + dashTile('Egg sale', fmt(sm.sale), '') + dashTile('Cash received', fmt(sm.cash), 'ok') + dashTile('Credit', fmt(sm.credit), 'due') + (OWNER ? dashTile('Feed / cost', fmt(sm.cost), '') : '') + '</section>';
+    h += '<section class="dash14">' + dashTile('Farm eggs today', qf(sm.farm), 'main') + dashTile('Sold today', qf(sm.qty), '') + dashTile('Egg stock', qf(eggStock()), eggStock() < 0 ? 'due' : 'ok') + dashTile('Egg sale', fmt(sm.sale), '') + (sm.ret ? dashTile('Returns', fmt(sm.ret), 'ret') : '') + dashTile('Cash received', fmt(sm.cash), 'ok') + dashTile('Credit', fmt(sm.credit), 'due') + (OWNER ? dashTile('Feed / cost', fmt(sm.cost), '') : '') + '</section>';
     h += '<div class="hint muted sm" style="margin-bottom:8px">Stock = all eggs from farm − broken − sold. Egg entries never count in food sale, profit or cash in hand.</div>';
     h += '<div class="actions-row"><button class="btn primary" data-act="egg-farm">+ Eggs from farm</button><button class="btn primary" data-act="egg-sale">+ Egg sale</button></div>';
     h += '<div class="actions-row"><button class="btn" data-act="egg-pay">+ Cash from buyer</button><button class="btn" data-act="egg-cost">+ Feed / cost</button></div>';
-    h += '<div class="actions-row"><button class="btn" data-act="egg-buyers">👥 Buyers &amp; balance</button>' + (OWNER ? '<button class="btn" data-act="egg-prods">🥚 Egg products</button>' : '') + '</div>';
+    h += '<div class="actions-row"><button class="btn" data-act="egg-buyers">👥 Buyers &amp; balance</button>' + (OWNER ? '<button class="btn" data-act="egg-prods">🥚 Egg products</button><button class="btn" data-act="egg-cages">🏠 Cages</button>' : '') + '</div>';
     h += '<div class="sec"><h2>Entries · ' + list.length + '</h2></div>' + (list.length ? '<ul class="list">' + list.map(eggRow).join('') + '</ul>' : '<div class="empty">No egg entries on this day.</div>');
     return h;
   }
@@ -1123,7 +1140,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function vEggBuyers() {
     var cs = eggCusts(), seen = {}, rows = [], tot = 0;
     cs.forEach(function (c) { seen[c.id] = 1; var b = buyerBalance(c.id); rows.push({ id: c.id, name: c.name, place: c.place, b: b }); });
-    var legacy = {}; S.eggs.forEach(function (e) { if (!e.buyerId && e.buyer && (e.kind === 'sale' || e.kind === 'pay')) legacy[buyerKey(e)] = e.buyer; });
+    var legacy = {}; S.eggs.forEach(function (e) { if (!e.buyerId && e.buyer && (e.kind === 'sale' || e.kind === 'pay' || e.kind === 'ssale' || e.kind === 'sret')) legacy[buyerKey(e)] = e.buyer; });
     Object.keys(legacy).forEach(function (k) { rows.push({ id: k, name: legacy[k], place: '', b: buyerBalance(k) }); });
     rows.forEach(function (r) { if (r.b > 0) tot += r.b; });
     rows.sort(function (a, b) { return b.b - a.b; });
@@ -1133,14 +1150,14 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     return h;
   }
   function vEggBuyer(id) {
-    var c = eggOf('cust').filter(function (x) { return x.id === id; })[0], key = id, name = c ? c.name : id.replace(/^n:/, '');
-    var es = S.eggs.filter(function (e) { return buyerKey(e) === key && (e.kind === 'sale' || e.kind === 'pay'); }).sort(function (a, b) { return (b.date + (b.createdAt || 0)) > (a.date + (a.createdAt || 0)) ? 1 : -1; });
+    var c = eggOf('cust').filter(function (x) { return x.id === id; })[0], key = id, shp = /^s:/.test(id) ? shopById(id.slice(2)) : null, name = c ? c.name : shp ? shp.name : id.replace(/^n:/, '');
+    var es = S.eggs.filter(function (e) { return buyerKey(e) === key && (e.kind === 'sale' || e.kind === 'pay' || e.kind === 'ssale' || e.kind === 'sret'); }).sort(function (a, b) { return (b.date + (b.createdAt || 0)) > (a.date + (a.createdAt || 0)) ? 1 : -1; });
     var b = buyerBalance(key);
     var h = eggTop('🥚 ' + esc(name), 'egg-buyers') + (c && c.phone ? '<div class="muted sm" style="margin-bottom:6px">📞 ' + esc(c.phone) + (c.place ? ' · ' + esc(c.place) : '') + '</div>' : '');
     h += '<section class="dash14">' + dashTile('Balance', fmt(Math.abs(b)) + (b < -0.004 ? ' (advance)' : ''), b > 0.004 ? 'due' : 'ok') + '</section>';
     h += '<div class="actions-row"><button class="btn primary" data-act="egg-sale" data-buyer="' + esc(name) + '">+ Egg sale</button><button class="btn" data-act="egg-pay" data-buyer="' + esc(name) + '">+ Cash received</button></div>';
     if (c && OWNER) h += '<div class="actions-row"><button class="btn sm" data-act="egg-editbuyer" data-id="' + esc(c.id) + '">✎ Edit buyer</button>' + delBtn('eggs', c.id) + '</div>';
-    h += '<div class="sec"><h2>History · ' + es.length + '</h2></div>' + (es.length ? '<ul class="list">' + es.map(function (e) { return '<li class="row-item"><div class="ri-main"><div class="ri-top">' + (e.kind === 'sale' ? '🥚 ' + qf(e.qty) + ' ' + esc(e.unit || 'Egg') + ' × ' + fmt(e.rate) : '💰 Cash received') + '</div><div class="muted sm">' + esc(fdate(e.date)) + (e.kind === 'sale' && Number(e.paid) > 0 ? ' · Paid ' + fmt(e.paid) : '') + '</div></div><div class="ri-side"><div class="amt">' + fmt(e.amount) + '</div>' + (canEggRow(e) ? delBtn('eggs', e.id) : '') + '</div></li>'; }).join('') + '</ul>' : '<div class="empty">No history.</div>');
+    h += '<div class="sec"><h2>History · ' + es.length + '</h2></div>' + (es.length ? '<ul class="list">' + es.map(function (e) { return '<li class="row-item"><div class="ri-main"><div class="ri-top">' + (e.kind === 'sale' ? '🥚 ' + qf(e.qty) + ' ' + esc(e.unit || 'Egg') + ' × ' + fmt(e.rate) : e.kind === 'ssale' ? '🥚 ' + esc((e.lines || []).map(function (l) { return itemName(l.i) + ' × ' + qf(l.q); }).join(', ')) : e.kind === 'sret' ? '↩ Return (damaged)' : '💰 Cash received') + '</div><div class="muted sm">' + esc(fdate(e.date)) + (e.kind === 'sale' && Number(e.paid) > 0 ? ' · Paid ' + fmt(e.paid) : '') + '</div></div><div class="ri-side"><div class="amt">' + (e.kind === 'sret' ? '−' : '') + fmt(e.amount) + '</div>' + eggEditBtn(e) + (canEggRow(e) ? delBtn('eggs', e.id) : '') + '</div></li>'; }).join('') + '</ul>' : '<div class="empty">No history.</div>');
     return h;
   }
   function vEggProds() {
@@ -1149,6 +1166,19 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var h = eggTop('🥚 Egg products') + '<button class="btn primary block" style="margin-bottom:10px" data-act="egg-newprod">+ Add egg product</button>';
     h += ps.length ? '<ul class="list">' + ps.map(function (p) { return '<li class="row-item"><div class="ri-main"><button class="link" data-act="egg-editprod" data-id="' + esc(p.id) + '"><b>' + esc(p.name) + '</b></button><div class="muted sm">' + esc(p.unit || 'Egg') + (Number(p.per) > 1 ? ' = ' + qf(p.per) + ' eggs' : '') + (p.rate ? ' · ' + fmt(p.rate) + ' each ' + esc(p.unit || '') : '') + '</div></div><div class="ri-side">' + delBtn('eggs', p.id) + '</div></li>'; }).join('') + '</ul>' : '<div class="empty">No product added. The sale form uses a plain "Egg" until you add products (for example Egg, Tray, Brown egg, Duck egg).</div>';
     return h;
+  }
+  function eggCages() { return eggOf('cage').sort(function (a, b) { return String(a.name).toLowerCase() > String(b.name).toLowerCase() ? 1 : -1; }); }
+  function vEggCages() {
+    if (!OWNER) return eggTop('🏠 Cages') + '<div class="empty">Only the owner can edit cages.</div>';
+    var cs = eggCages(), tot = {}; S.eggs.forEach(function (e) { if (e.kind === 'farm' && e.cageId) { var o = tot[e.cageId] || (tot[e.cageId] = { q: 0, b: 0 }); o.q += Number(e.qty) || 0; o.b += Number(e.broken) || 0; } });
+    var h = eggTop('🏠 Cages') + '<button class="btn primary block" style="margin-bottom:10px" data-act="egg-newcage">+ Add cage (A, B, C…)</button>';
+    h += cs.length ? '<ul class="list">' + cs.map(function (c) { var o = tot[c.id] || { q: 0, b: 0 }; return '<li class="row-item"><div class="ri-main"><button class="link" data-act="egg-editcage" data-id="' + esc(c.id) + '"><b>' + esc(c.name) + '</b></button><div class="muted sm">All time: ' + qf(o.q) + ' eggs' + (o.b ? ' · broken ' + qf(o.b) : '') + '</div></div><div class="ri-side">' + delBtn('eggs', c.id) + '</div></li>'; }).join('') + '</ul>' : '<div class="empty">No cages yet. Add Cage A, B, C… then choose the cage when you add "Eggs from farm".</div>';
+    return h;
+  }
+  function openEggCageForm(c) {
+    var h = '<form id="eggCageForm" autocomplete="off"><input type="hidden" id="ecg_id" value="' + esc(c ? c.id : '') + '"><h2 id="ptitle">' + (c ? 'Edit cage' : 'Add cage') + '</h2>' +
+      '<label class="l" for="ecg_name">Cage name</label><input id="ecg_name" type="text" placeholder="A" value="' + esc(c ? c.name : '') + '" required>' + FA() + '</form>';
+    openSheet(h, 'ecg_name');
   }
   function eggBuyerList() { return eggCusts().map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join(''); }
   function eggBuyerId(name) {
@@ -1183,6 +1213,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
   function openEggFarm() {
     var h = '<form id="eggFarmForm" autocomplete="off"><h2 id="ptitle">🐔 Eggs from farm</h2>' +
+      (eggCages().length ? '<label class="l" for="ef_cage">Cage</label><select id="ef_cage"><option value="">No cage</option>' + eggCages().map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') + '</select>' : '') +
       '<label class="l" for="ef_qty">Eggs received (number)</label><input id="ef_qty" type="number" inputmode="numeric" min="0" step="1" required>' +
       '<label class="l" for="ef_broken">Broken / lost (number, optional)</label><input id="ef_broken" type="number" inputmode="numeric" min="0" step="1">' +
       '<label class="l" for="ef_date">Date</label><input id="ef_date" type="date" value="' + S.date + '" required>' +
@@ -1231,9 +1262,19 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   });
   function vEggReport() {
     if (!OWNER) return '<div class="empty">Only the owner can see this.</div>';
-    var es = S.eggs.filter(function (e) { return inR(e.date); }), sm = eggSum(es), profit = sm.sale - sm.cost;
-    var h = rangeBar() + '<section class="dash14">' + dashTile('Egg sale', fmt(sm.sale), 'main') + dashTile('Feed / cost', fmt(sm.cost), '') + dashTile(profit < 0 ? 'Loss' : 'Profit', fmt(Math.abs(profit)), profit < 0 ? 'due' : 'ok') + dashTile('Cash received', fmt(sm.cash), 'ok') + dashTile('Credit given', fmt(sm.credit), 'due') + dashTile('Eggs sold', qf(sm.qty), '') + dashTile('From farm', qf(sm.farm), '') + dashTile('Egg stock now', qf(eggStock()), eggStock() < 0 ? 'due' : 'ok') + '</section>';
+    var es = S.eggs.filter(function (e) { return inR(e.date); }), sm = eggSum(es), profit = sm.sale - sm.ret - sm.cost;
+    var h = rangeBar() + '<section class="dash14">' + dashTile('Egg sale', fmt(sm.sale - sm.ret), 'main') + dashTile('Feed / cost', fmt(sm.cost), '') + dashTile(profit < 0 ? 'Loss' : 'Profit', fmt(Math.abs(profit)), profit < 0 ? 'due' : 'ok') + dashTile('Cash received', fmt(sm.cash), 'ok') + dashTile('Credit given', fmt(sm.credit), 'due') + dashTile('Eggs sold', qf(sm.qty), '') + dashTile('From farm', qf(sm.farm), '') + dashTile('Egg stock now', qf(eggStock()), eggStock() < 0 ? 'due' : 'ok') + '</section>';
     h += '<div class="hint muted sm">Egg business only. Not included in food sale, profit or cash in hand.</div>';
+    var net = sm.sale - sm.ret;
+    h += '<div class="sec"><h2>Profit &amp; loss</h2></div><div class="tablewrap"><table><tbody><tr><td>Egg sale</td><td class="n">' + qf(sm.sale) + '</td></tr><tr><td>− Returns (damaged)</td><td class="n">' + qf(sm.ret) + '</td></tr><tr><td><b>Net sale</b></td><td class="n"><b>' + qf(net) + '</b></td></tr><tr><td>− Feed / medicine / cost</td><td class="n">' + qf(sm.cost) + '</td></tr><tr><td><b>' + (net - sm.cost < 0 ? 'Loss' : 'Profit') + '</b></td><td class="n"><b>' + qf(Math.abs(net - sm.cost)) + '</b></td></tr></tbody></table></div>';
+    var rec = 0; Object.keys((function () { var k = {}; S.eggs.forEach(function (e) { if (buyerKey(e) && (e.kind === 'sale' || e.kind === 'ssale' || e.kind === 'sret' || e.kind === 'pay')) k[buyerKey(e)] = 1; }); return k; })()).forEach(function (k) { var b = buyerBalance(k); if (b > 0) rec += b; });
+    h += '<div class="sec"><h2>Balance sheet</h2></div><div class="tablewrap"><table><tbody><tr><td>Cash received (this period)</td><td class="n">' + qf(sm.cash) + '</td></tr><tr><td>To receive from buyers (all time)</td><td class="n">' + qf(rec) + '</td></tr><tr><td>Eggs in stock now</td><td class="n">' + qf(eggStock()) + '</td></tr></tbody></table></div>';
+    var cg = {}; es.forEach(function (e) { if (e.kind === 'farm') { var k = e.cage || 'No cage', o = cg[k] || (cg[k] = { q: 0, b: 0 }); o.q += Number(e.qty) || 0; o.b += Number(e.broken) || 0; } });
+    var cgk = Object.keys(cg).sort(function (a, b) { return (cg[b].q - cg[b].b) - (cg[a].q - cg[a].b); });
+    if (cgk.length) h += '<div class="sec"><h2>Cage-wise eggs</h2></div><div class="tablewrap"><table><thead><tr><th>Cage</th><th class="n">Eggs</th><th class="n">Broken</th><th class="n">Good</th></tr></thead><tbody>' + cgk.map(function (k, i) { var o = cg[k]; return '<tr><td>' + esc(k) + (i === 0 && cgk.length > 1 ? ' ⭐' : '') + '</td><td class="n">' + qf(o.q) + '</td><td class="n">' + qf(o.b) + '</td><td class="n">' + qf(o.q - o.b) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    var bb = {}; es.forEach(function (e) { if (e.kind === 'ssale' || e.kind === 'sale' || e.kind === 'sret') { var k = buyerKey(e) || e.buyer || '?', o = bb[k] || (bb[k] = { n: e.buyer || '', box: 0, sale: 0, ret: 0 }); if (e.kind === 'sret') o.ret += Number(e.amount) || 0; else { o.sale += Number(e.amount) || 0; o.box += e.kind === 'ssale' ? (e.lines || []).reduce(function (a, l) { return a + (Number(l.q) || 0); }, 0) : Number(e.qty) || 0; } } });
+    var bbk = Object.keys(bb).sort(function (a, b) { return bb[b].sale - bb[a].sale; });
+    if (bbk.length) h += '<div class="sec"><h2>Shop-wise sale</h2></div><div class="tablewrap"><table><thead><tr><th>Shop</th><th class="n">Boxes</th><th class="n">Sale ₹</th><th class="n">Return ₹</th></tr></thead><tbody>' + bbk.map(function (k) { var o = bb[k]; return '<tr><td>' + esc(o.n) + '</td><td class="n">' + qf(o.box) + '</td><td class="n">' + qf(o.sale) + '</td><td class="n">' + qf(o.ret) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     var by = {}; es.forEach(function (e) { (by[e.date] || (by[e.date] = [])).push(e); });
     var ds = Object.keys(by).sort().reverse();
     h += '<div class="sec"><h2>Day by day</h2></div>' + (ds.length ? '<div class="tablewrap"><table><thead><tr><th>Date</th><th class="n">Farm</th><th class="n">Sold</th><th class="n">Sale ₹</th><th class="n">Cost ₹</th></tr></thead><tbody>' + ds.map(function (d) { var o = eggSum(by[d]); return '<tr><td>' + esc(fdate(d)) + '</td><td class="n">' + qf(o.farm) + '</td><td class="n">' + qf(o.qty) + '</td><td class="n">' + qf(o.sale) + '</td><td class="n">' + qf(o.cost) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">No egg entries in this period.</div>');
@@ -1514,12 +1555,12 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     if (id && !meStaffId()) st.value = id;
   }
   function routeStat(r, d) {
-    var o = { sale: 0, payment: 0, ret: 0, exp: 0, visited: 0, n: 0 }, seen = {};
+    var o = { sale: 0, payment: 0, ret: 0, exp: 0, visited: 0, n: 0, w: 0 }, seen = {};
     S.entries.forEach(function (e) {
       if (e.date !== d || entryRoute(e) !== r.id) return;
       var a = Number(e.amount) || 0;
       if (e.type === 'sale') o.sale += a; else if (e.type === 'payment') o.payment += a; else if (e.type === 'return') o.ret += a; else if (e.type !== 'nobuy') return;
-      o.n++; seen[e.shopId] = true;
+      o.n++; if (e.type !== 'payment') o.w++; seen[e.shopId] = true;
     });
     o.visited = Object.keys(seen).length;
     S.expenses.forEach(function (x) { if (x.date === d && x.routeId === r.id) o.exp += Number(x.amount) || 0; });
@@ -1564,7 +1605,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
   function routeCards(d) {
     if (!S.routes.length) return '';
-    var list = S.routes.filter(function (r) { return routeDue(r, d) || routeStat(r, d).n > 0 || runOf(r.id, d); }).sort(byName);
+    var list = S.routes.filter(function (r) { return routeDue(r, d) || routeStat(r, d).w > 0 || runOf(r.id, d); }).sort(byName);
     var h = '<div class="sec"><h2>' + esc(longDate(d)) + ' · Routes</h2><button class="btn sm" data-act="sview" data-v="routes">All routes</button></div>';
     if (!list.length) return h + '<div class="empty">No routes due on this day.</div>';
     return h + '<ul class="list">' + list.map(function (r) {
@@ -1899,6 +1940,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       '<div><label class="l" for="i_target">Daily required stock</label><input id="i_target" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" value="' + esc(it && it.target ? it.target : '') + '"></div></div>' +
       '<div class="f2"><div><label class="l" for="i_price">Sale price (₹)</label><input id="i_price" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(it && it.price ? it.price : '') + '"></div>' +
       '<div><label class="l" for="i_wprice">Rate for staff taking stock (₹)</label><input id="i_wprice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="blank = sale price" value="' + esc(it && it.wprice ? it.wprice : '') + '"></div></div>' +
+      '<label class="l" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="i_egg"' + (it && it.egg ? ' checked' : '') + ' style="width:auto"> 🥚 Egg item (quail egg box): sale goes to Egg sale, not food sale</label>' +
       '<label class="l" for="i_pack">Pieces in one box (only if returns come in pieces)</label><input id="i_pack" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 18 (blank = not a box)" value="' + esc(it && it.pack ? it.pack : '') + '">' +
       '<div class="f2"><div><label class="l" for="i_cost">Bought / produced price (₹)</label><input id="i_cost" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(it && it.cost ? it.cost : '') + '"></div></div>' +
       '<div class="f2"><div><label class="l" for="i_scomm">Sales commission (₹ / piece)</label><input id="i_scomm" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(it && it.scomm ? it.scomm : '') + '"></div>' +
@@ -1955,13 +1997,14 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
 
   /* balance helpers */
   function balAt(shopId, d, incl) {
-    var t = 0;
+    var t = eggShopBal(shopId, d, incl);
     S.entries.forEach(function (e) { if (e.shopId !== shopId) return; if (incl ? e.date <= d : e.date < d) { var ty = TYPES[e.type]; if (ty) t += ty.sign * (Number(e.amount) || 0); } });
     return t;
   }
   function dayLines(shopId, d, type) {
     var out = [];
     S.entries.forEach(function (e) { if (e.shopId === shopId && e.date === d && e.type === type) (e.lines || []).forEach(function (l) { out.push(l); }); });
+    (S.eggs || []).forEach(function (e) { if (e.shopId === shopId && e.date === d && e.kind === (type === 'sale' ? 'ssale' : type === 'return' ? 'sret' : '-')) (e.lines || []).forEach(function (l) { out.push(l); }); });
     return out;
   }
   function lineMl(l) {
@@ -2152,7 +2195,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v3.1', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v3.4', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -2274,7 +2317,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var credit = Math.max(0, sm.sale - sm['return'] - sm.payment), rec = 0;
     visShops().forEach(function (s) { var b = balanceOf(s.id); if (b > 0) rec += b; });
     var wd = String(parse(d).getDay()), vr = visRoutes();
-    var rts = S.pick[d] ? vr.filter(function (r) { return S.pick[d].indexOf(r.id) >= 0; }).sort(byName) : vr.filter(function (r) { return routeDue(r, d) || routeStat(r, d).n > 0 || runOf(r.id, d) || S.extra[r.id + '|' + d]; }).sort(byName);
+    var rts = S.pick[d] ? vr.filter(function (r) { return S.pick[d].indexOf(r.id) >= 0; }).sort(byName) : vr.filter(function (r) { return routeDue(r, d) || routeStat(r, d).w > 0 || runOf(r.id, d) || S.extra[r.id + '|' + d]; }).sort(byName);
     var loose = visShops().filter(function (s) {
       if (S.routes.length && s.routeId && routeById(s.routeId)) return false;
       if (!S.routes.length) return true;
@@ -2421,7 +2464,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var f = document.getElementById('scForm'); if (!f) return;
     var sid = f.dataset.shop, sl = scRead('sc_sale'), rl = scRead('sc_ret'), cash = parseFloat(document.getElementById('sc_cash').value) || 0;
     var man = document.getElementById('sc_man'), saleAmt = sl.length ? lineSum(sl) : (man ? (parseFloat(man.value) || 0) : 0), retAmt = rl.length ? lineSum(rl) : 0;
-    var after = balanceOf(sid) + saleAmt - retAmt - cash;
+    var ecE = document.getElementById('sc_ecash'), after = balanceOf(sid) + saleAmt - retAmt - cash - (ecE ? (parseFloat(ecE.value) || 0) : 0);
     document.querySelectorAll('#scForm .line').forEach(function (row) {
       var it = itemByName(row.querySelector('.l_name').value), q = parseFloat(row.querySelector('.l_qty').value), p = parseFloat(row.querySelector('.l_price').value), lt = row.querySelector('.lt');
       if (lt) lt.textContent = it && isFinite(q) && isFinite(p) ? '= ' + fmt(q * p) : (it ? '' : '');
@@ -2449,6 +2492,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     if (lastB) h += '<button type="button" class="btn block" data-act="repeat-bill" data-shop="' + sid + '" style="margin:6px 0">↻ Repeat last bill · ' + esc(fdate(lastB.date)) + ' · ' + fmt(lastB.amount) + '</button>';
     h += '<div class="bsec">' + tx('Items') + '</div><div class="bcols"><span>Item</span><span>Qty</span><span>Price</span><span></span></div><div id="sc_sale"></div><button type="button" class="btn block addit" data-act="sc-add" data-box="sc_sale">＋ ' + tx('Add item') + '</button>';
     if (!S.items.length) h += '<label class="l" for="sc_man">Sale amount (₹)</label><input id="sc_man" type="number" inputmode="decimal" min="0" step="0.01">';
+    if (S.items.some(function (i) { return i.egg; })) h += '<div class="bsec">🥚 Egg cash received (₹)</div><input id="sc_ecash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0 (egg money goes to Egg sale)">';
     h += '<div class="bsec">' + tx('Cash received') + ' (₹)</div><input id="sc_cash" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">' +
       '<div class="qk"><button type="button" class="chipbtn" data-act="cash-fill" data-w="sale">Today’s bill</button><button type="button" class="chipbtn" data-act="cash-fill" data-w="bal">Full balance</button></div>';
     h += '<details class="retbox"><summary>' + tx('Return') + '</summary><div class="bcols"><span>Item</span><span>Qty</span><span>Price</span><span></span></div><div id="sc_ret"></div><button type="button" class="btn block addit" data-act="sc-add" data-box="sc_ret">＋ ' + tx('Add item') + '</button></details>';
@@ -2471,17 +2515,27 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function submitShopCard(f, fail, done) {
     var sid = f.dataset.shop, d = f.dataset.date, sl = scRead('sc_sale'), rl = scRead('sc_ret'), cash = parseFloat(document.getElementById('sc_cash').value) || 0;
     var man = document.getElementById('sc_man'), saleAmt = sl.length ? lineSum(sl) : (man ? (parseFloat(man.value) || 0) : 0), retAmt = lineSum(rl);
-    if (!(saleAmt > 0) && !(retAmt > 0) && !(cash > 0)) return fail('Enter an item, return or cash first');
-    var sh = shopById(sid), stv = document.getElementById('sc_staff'), staff = stv ? stv.value : (OWNER ? defaultEntryStaff(sid) : meStaffId()), note = document.getElementById('sc_note').value.trim(), t0 = Date.now(), docs = [];
+    var ecEl = document.getElementById('sc_ecash'), ecash = ecEl ? (parseFloat(ecEl.value) || 0) : 0;
+    var isEgg = function (l) { var it = itemById(l.i); return !!(it && it.egg); }, esl = sl.filter(isEgg), erl = rl.filter(isEgg);
+    sl = sl.filter(function (l) { return !isEgg(l); }); rl = rl.filter(function (l) { return !isEgg(l); });
+    var eSaleAmt = lineSum(esl), eRetAmt = lineSum(erl);
+    if (!(saleAmt > 0) && !(retAmt > 0) && !(cash > 0) && !(ecash > 0)) return fail('Enter an item, return or cash first');
+    saleAmt = sl.length ? lineSum(sl) : (man ? saleAmt : 0); retAmt = lineSum(rl);
+    var sh = shopById(sid), stv = document.getElementById('sc_staff'), staff = stv ? stv.value : (OWNER ? defaultEntryStaff(sid) : meStaffId()), note = document.getElementById('sc_note').value.trim(), t0 = Date.now(), docs = [], edocs = [];
+    var mkE = function (kind, amount, lines, k) { var o = { id: uid(), kind: kind, shopId: sid, buyer: sh ? sh.name : '', amount: amount, date: d, note: note, staffId: eggMe(), by: S.user || '', createdAt: t0 + 10 + k }; if (lines) { o.lines = lines; o.eggs = lines.reduce(function (a, l) { var it = itemById(l.i); return a + (Number(l.q) || 0) * (Number(it && it.pack) || 1); }, 0); } edocs.push(o); };
+    if (eSaleAmt > 0) mkE('ssale', eSaleAmt, esl, 0);
+    if (eRetAmt > 0) mkE('sret', eRetAmt, erl, 1);
+    if (ecash > 0) mkE('pay', ecash, null, 2);
     var mk = function (type, amount, lines, k) { var o = { id: uid(), shopId: sid, type: type, amount: amount, date: d, note: note, createdAt: t0 + k }; if (lines && lines.length) o.lines = lines; if (sh && sh.routeId) o.routeId = sh.routeId; if (staff) o.staffId = staff; docs.push(o); };
     if (saleAmt > 0) mk('sale', saleAmt, sl, 0);
     if (retAmt > 0) mk('return', retAmt, rl, 1);
     if (cash > 0) mk('payment', cash, null, 2);
-    docs.reduce(function (p, o) { return p.then(function (ok) { return ok === false ? false : saveDoc('entries', o); }); }, Promise.resolve(true)).then(function (ok) {
+    var chain = docs.map(function (o) { return ['entries', o]; }).concat(edocs.map(function (o) { return ['eggs', o]; }));
+    chain.reduce(function (p, c) { return p.then(function (ok) { return ok === false ? false : saveDoc(c[0], c[1]); }); }, Promise.resolve(true)).then(function (ok) {
       if (!ok) { fail('Could not save'); return; }
       docs.forEach(function (o) { if (!S.entries.some(function (e) { return e.id === o.id; })) S.entries.push(o); });
       closeSheet(); toast(tx('Save entry') + ' ✓');
-      if (saleAmt > 0) setTimeout(function () { openBill(sid, d); }, 50);
+      if (saleAmt > 0 || eSaleAmt > 0) setTimeout(function () { openBill(sid, d); }, 50);
     });
   }
 
@@ -2514,43 +2568,43 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var cv = document.createElement('canvas'), H = 640 + rows * 46 + (b.biz.upi ? 330 : 40) + (b.biz.addr ? 30 : 0);
     cv.width = W; cv.height = H; var c = cv.getContext('2d');
     c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#17692A'; c.fillRect(0, 0, W, 150);
-    var y = 0, txt = function (t, x, yy, sz, col, wt, al) { c.font = (wt || 400) + ' ' + sz + 'px ' + F; c.fillStyle = col || '#14201C'; c.textAlign = al || 'left'; c.fillText(t, x, yy); };
+    c.fillStyle = '#1D3F91'; c.fillRect(0, 0, W, 150);
+    var y = 0, txt = function (t, x, yy, sz, col, wt, al) { c.font = (wt || 400) + ' ' + sz + 'px ' + F; c.fillStyle = col || '#121A2B'; c.textAlign = al || 'left'; c.fillText(t, x, yy); };
     txt(b.biz.name, pad0, 70, 38, '#fff', 700);
     var sub = [b.biz.addr, b.biz.phone].filter(Boolean).join(' · '); if (sub) txt(sub, pad0, 108, 20, '#DDF3E3', 400);
     txt('BILL / ബിൽ', W - pad0, 70, 30, '#F2B632', 700, 'right'); txt(b.no, W - pad0, 108, 22, '#fff', 500, 'right');
-    y = 200; txt(b.s.name, pad0, y, 32, '#14201C', 700); txt(mlDate(b.d), W - pad0, y, 22, '#566861', 500, 'right');
-    var meta = [b.s.area, b.s.phone].filter(Boolean).join(' · '); if (meta) { y += 34; txt(meta, pad0, y, 20, '#566861'); }
-    y += 40; c.fillStyle = '#EBF1EE'; c.fillRect(pad0, y, W - pad0 * 2, 44);
-    txt('Item / സാധനം', pad0 + 12, y + 30, 20, '#566861', 600); txt('Qty', 470, y + 30, 20, '#566861', 600, 'right'); txt('Rate', 580, y + 30, 20, '#566861', 600, 'right'); txt('Amount', W - pad0 - 12, y + 30, 20, '#566861', 600, 'right');
+    y = 200; txt(b.s.name, pad0, y, 32, '#121A2B', 700); txt(mlDate(b.d), W - pad0, y, 22, '#56637A', 500, 'right');
+    var meta = [b.s.area, b.s.phone].filter(Boolean).join(' · '); if (meta) { y += 34; txt(meta, pad0, y, 20, '#56637A'); }
+    y += 40; c.fillStyle = '#E8EEF7'; c.fillRect(pad0, y, W - pad0 * 2, 44);
+    txt('Item / സാധനം', pad0 + 12, y + 30, 20, '#56637A', 600); txt('Qty', 470, y + 30, 20, '#56637A', 600, 'right'); txt('Rate', 580, y + 30, 20, '#56637A', 600, 'right'); txt('Amount', W - pad0 - 12, y + 30, 20, '#56637A', 600, 'right');
     y += 44;
     var line = function (l, sign) {
       var q = Number(l.q) || 0, p = Number(l.p) || 0; y += 46;
       var nm = itemName(l.i), maxw = 330; while (nm.length > 3 && c.measureText(nm).width > maxw) nm = nm.slice(0, -1);
-      txt((sign < 0 ? 'Return: ' : '') + nm, pad0 + 12, y - 14, 22, sign < 0 ? '#BE123C' : '#14201C'); txt(lqty(l), 470, y - 14, 22, '#14201C', 400, 'right');
-      txt(p ? fmt(lrate(l)) : '', 580, y - 14, 22, '#14201C', 400, 'right'); txt(p ? (sign < 0 ? '− ' : '') + fmt(q * p) : '', W - pad0 - 12, y - 14, 22, sign < 0 ? '#BE123C' : '#14201C', 600, 'right');
-      c.fillStyle = '#E3EAE6'; c.fillRect(pad0, y, W - pad0 * 2, 1);
+      txt((sign < 0 ? 'Return: ' : '') + nm, pad0 + 12, y - 14, 22, sign < 0 ? '#BE123C' : '#121A2B'); txt(lqty(l), 470, y - 14, 22, '#121A2B', 400, 'right');
+      txt(p ? fmt(lrate(l)) : '', 580, y - 14, 22, '#121A2B', 400, 'right'); txt(p ? (sign < 0 ? '− ' : '') + fmt(q * p) : '', W - pad0 - 12, y - 14, 22, sign < 0 ? '#BE123C' : '#121A2B', 600, 'right');
+      c.fillStyle = '#DFE6F2'; c.fillRect(pad0, y, W - pad0 * 2, 1);
     };
     b.sales.forEach(function (l) { line(l, 1); }); b.rets.forEach(function (l) { line(l, -1); });
     y += 20;
-    var tot = function (k, v, col, bold) { y += 40; txt(k, W - pad0 - 260, y, bold ? 26 : 22, col || '#14201C', bold ? 700 : 400, 'right'); txt(v, W - pad0 - 12, y, bold ? 28 : 24, col || '#14201C', 700, 'right'); };
+    var tot = function (k, v, col, bold) { y += 40; txt(k, W - pad0 - 260, y, bold ? 26 : 22, col || '#121A2B', bold ? 700 : 400, 'right'); txt(v, W - pad0 - 12, y, bold ? 28 : 24, col || '#121A2B', 700, 'right'); };
     if (b.x.sale > 0) tot('Sale / വിൽപ്പന', fmt(b.x.sale));
     if (b.x.ret > 0) tot('Return', '− ' + fmt(b.x.ret), '#BE123C');
     if (b.x.payment > 0) tot('Cash received / കിട്ടിയത്', '− ' + fmt(b.x.payment), '#166534');
-    c.fillStyle = '#E3EAE6'; c.fillRect(pad0 + 300, y + 14, W - pad0 * 2 - 300, 1); y += 6;
-    tot('Old balance / പഴയ ബാക്കി', (b.old < 0 ? '−' : '') + fmt(b.old), '#566861');
+    c.fillStyle = '#DFE6F2'; c.fillRect(pad0 + 300, y + 14, W - pad0 * 2 - 300, 1); y += 6;
+    tot('Old balance / പഴയ ബാക്കി', (b.old < 0 ? '−' : '') + fmt(b.old), '#56637A');
     tot(b.bal < 0 ? 'We owe you / തരാനുള്ളത്' : 'Balance due / ബാക്കി', (b.bal < 0 ? '−' : '') + fmt(b.bal), b.bal > 0 ? '#A85A06' : '#1E40AF', true);
     y += 30;
     if (b.biz.upi) {
       var amt = b.bal > 0 ? b.bal : 0, q = qrToCanvas(upiLink(b, amt), 360);
-      c.fillStyle = '#F4F7F5'; c.fillRect(pad0, y, W - pad0 * 2, 270);
+      c.fillStyle = '#F3F6FB'; c.fillRect(pad0, y, W - pad0 * 2, 270);
       if (q) c.drawImage(q, pad0 + 20, y + 20, 230, 230);
-      txt('Pay by UPI / UPI വഴി അടയ്ക്കാം', pad0 + 280, y + 70, 26, '#17692A', 700);
-      txt(b.biz.upi, pad0 + 280, y + 118, 26, '#14201C', 600); txt(b.biz.upiName, pad0 + 280, y + 154, 20, '#566861');
-      txt(amt > 0 ? 'Scan to pay ' + fmt(amt) : 'Scan with any UPI app', pad0 + 280, y + 200, 22, '#14201C', 500);
+      txt('Pay by UPI / UPI വഴി അടയ്ക്കാം', pad0 + 280, y + 70, 26, '#1D3F91', 700);
+      txt(b.biz.upi, pad0 + 280, y + 118, 26, '#121A2B', 600); txt(b.biz.upiName, pad0 + 280, y + 154, 20, '#56637A');
+      txt(amt > 0 ? 'Scan to pay ' + fmt(amt) : 'Scan with any UPI app', pad0 + 280, y + 200, 22, '#121A2B', 500);
       y += 290;
     }
-    y += 24; txt('Thank you! / നന്ദി 🙏', W / 2, y, 24, '#17692A', 600, 'center'); y += 30;
+    y += 24; txt('Thank you! / നന്ദി 🙏', W / 2, y, 24, '#1D3F91', 600, 'center'); y += 30;
     var out = document.createElement('canvas'); out.width = W; out.height = Math.min(H, y + 10);
     out.getContext('2d').drawImage(cv, 0, 0); return out;
   }
@@ -2954,7 +3008,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var fam = '"Noto Sans Malayalam","Inter",system-ui,sans-serif';
     var ready = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('600 40px "Noto Sans Malayalam"'), document.fonts.load('700 40px "Inter"')]).catch(function () { /* ignore */ }) : Promise.resolve();
     return ready.then(function () { return Promise.all(items.map(function (it) { return it.photo ? loadImg(it.photo) : Promise.resolve(null); })); }).then(function (imgs) {
-      c.fillStyle = '#F4F7F5'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#F3F6FB'; c.fillRect(0, 0, W, H);
       var g = c.createLinearGradient(0, 0, W, head); g.addColorStop(0, '#0F4D22'); g.addColorStop(1, '#2E8B3E');
       c.fillStyle = g; c.fillRect(0, 0, W, head);
       c.fillStyle = '#F2B632'; c.fillRect(0, head - 8, W, 8);
@@ -2967,13 +3021,13 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
         c.save(); rrect(c, x, y, cw, 340, 28); c.clip();
         var im = imgs[i];
         if (im) { var sc = Math.max(cw / im.width, 340 / im.height), dw = im.width * sc, dh = im.height * sc; c.drawImage(im, x + (cw - dw) / 2, y + (340 - dh) / 2, dw, dh); }
-        else { c.fillStyle = '#E3F3E8'; c.fillRect(x, y, cw, 340); c.fillStyle = '#17692A'; c.font = '700 150px ' + fam; c.textAlign = 'center'; c.fillText((it.name || '?').trim().charAt(0).toUpperCase(), x + cw / 2, y + 228); c.textAlign = 'left'; }
+        else { c.fillStyle = '#E3F3E8'; c.fillRect(x, y, cw, 340); c.fillStyle = '#1D3F91'; c.font = '700 150px ' + fam; c.textAlign = 'center'; c.fillText((it.name || '?').trim().charAt(0).toUpperCase(), x + cw / 2, y + 228); c.textAlign = 'left'; }
         c.restore();
-        c.fillStyle = '#14201C'; c.font = '600 36px ' + fam;
+        c.fillStyle = '#121A2B'; c.font = '600 36px ' + fam;
         wrapLines(c, it.name || '', cw - 40, 2).forEach(function (ln, k) { c.fillText(ln, x + 20, y + 394 + k * 44); });
-        c.fillStyle = '#17692A'; c.font = '700 44px ' + fam; c.fillText(fmt(it.price) + (it.unit ? ' / ' + it.unit : ''), x + 20, y + ch - 28);
+        c.fillStyle = '#1D3F91'; c.font = '700 44px ' + fam; c.fillText(fmt(it.price) + (it.unit ? ' / ' + it.unit : ''), x + 20, y + ch - 28);
       });
-      c.fillStyle = '#566861'; c.font = '500 32px ' + fam; c.textAlign = 'center';
+      c.fillStyle = '#56637A'; c.font = '500 32px ' + fam; c.textAlign = 'center';
       c.fillText('വേണ്ട സാധനങ്ങൾ മെസ്സേജ് ചെയ്യൂ 🙏', W / 2, H - 60); c.textAlign = 'left';
       return new Promise(function (res) { cv.toBlob(res, 'image/jpeg', 0.86); });
     });
@@ -3338,7 +3392,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       case 'stview': S.stockView = el.dataset.v; S.tab = 'stock'; render(); window.scrollTo(0, 0); break;
       case 'show-route': S.extra[el.dataset.id + '|' + S.date] = true; render(); break;
       case 'pick-route': {
-        var pd = S.date, cur = S.routes.filter(function (r) { return routeDue(r, pd) || routeStat(r, pd).n > 0 || runOf(r.id, pd) || S.extra[r.id + '|' + pd]; }).map(function (r) { return r.id; });
+        var pd = S.date, cur = S.routes.filter(function (r) { return routeDue(r, pd) || routeStat(r, pd).w > 0 || runOf(r.id, pd) || S.extra[r.id + '|' + pd]; }).map(function (r) { return r.id; });
         if (el.dataset.id === '_due') { delete S.pick[pd]; } else {
           var base = S.pick[pd] ? S.pick[pd].slice() : cur, ix = base.indexOf(el.dataset.id);
           if (ix >= 0) base.splice(ix, 1); else base.push(el.dataset.id);
@@ -3375,6 +3429,9 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       case 'egg-buyer': S.eggView = 'buyer'; S.eggBuyer = el.dataset.id; render(); window.scrollTo(0, 0); break;
       case 'egg-day': S.eggView = 'day'; render(); break;
       case 'egg-prods': S.eggView = 'prods'; render(); break;
+      case 'egg-cages': S.eggView = 'cages'; render(); break;
+      case 'egg-newcage': openEggCageForm(null); break;
+      case 'egg-editcage': openEggCageForm(S.eggs.filter(function (x) { return x.id === el.dataset.id; })[0]); break;
       case 'egg-newbuyer': openEggBuyerForm(null); break;
       case 'egg-editbuyer': openEggBuyerForm(S.eggs.filter(function (x) { return x.id === el.dataset.id; })[0]); break;
       case 'egg-newprod': openEggProdForm(null); break;
@@ -3579,7 +3636,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       var oi = f.dataset.id ? itemById(f.dataset.id) : null, iname = document.getElementById('i_name').value.trim();
       if (!iname) return fail('Enter the item name');
       saveDoc('items', { id: oi ? oi.id : uid(), name: iname, unit: document.getElementById('i_unit').value.trim(), target: num('i_target'), price: num('i_price'), wprice: (document.getElementById('i_wprice') ? num('i_wprice') : 0), cost: num('i_cost'), scomm: num('i_scomm'), pcomm: num('i_pcomm'), pack: (document.getElementById('i_pack') ? Math.max(0, Math.floor(num('i_pack'))) : (oi && oi.pack) || 0), pstaff: document.getElementById('i_pstaff').value,
-        sname: document.getElementById('i_sname').value.trim(), sphone: document.getElementById('i_sphone').value.trim(), photo: document.getElementById('i_photo_data').value, createdAt: oi ? (oi.createdAt || Date.now()) : Date.now() })
+        egg: !!(document.getElementById('i_egg') && document.getElementById('i_egg').checked), sname: document.getElementById('i_sname').value.trim(), sphone: document.getElementById('i_sphone').value.trim(), photo: document.getElementById('i_photo_data').value, createdAt: oi ? (oi.createdAt || Date.now()) : Date.now() })
         .then(function (ok) { done(ok, 'Item saved'); });
     } else if (f.id === 'moveForm') {
       var kind = f.querySelector('input[name=m_kind]:checked').value, q = num('m_qty');
@@ -3633,7 +3690,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
         .then(function (ok) { done(ok, 'Egg sale saved'); });
     } else if (f.id === 'eggFarmForm') {
       var fq = parseFloat(document.getElementById('ef_qty').value) || 0; if (fq <= 0) return fail('Enter the number of eggs');
-      saveDoc('eggs', eggKeep(f, { id: f.dataset.eid || uid(), kind: 'farm', qty: fq, broken: parseFloat(document.getElementById('ef_broken').value) || 0, date: document.getElementById('ef_date').value || S.date, note: document.getElementById('ef_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() }))
+      saveDoc('eggs', eggKeep(f, { id: f.dataset.eid || uid(), kind: 'farm', cageId: (document.getElementById('ef_cage') || {}).value || '', cage: (function () { var cg = document.getElementById('ef_cage'); return cg && cg.value ? cg.selectedOptions[0].textContent : ''; })(), qty: fq, broken: parseFloat(document.getElementById('ef_broken').value) || 0, date: document.getElementById('ef_date').value || S.date, note: document.getElementById('ef_note').value.trim(), staffId: eggMe(), by: S.user || '', createdAt: Date.now() }))
         .then(function (ok) { done(ok, 'Saved'); });
     } else if (f.id === 'eggCostForm') {
       var ka = parseFloat(document.getElementById('ec_amt').value) || 0; if (ka <= 0) return fail('Enter the amount correctly');
@@ -3649,6 +3706,10 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       var bid = document.getElementById('eb_id').value, old = bid ? S.eggs.filter(function (x) { return x.id === bid; })[0] : null;
       saveDoc('eggs', { id: bid || uid(), kind: 'cust', name: bn, place: document.getElementById('eb_place').value.trim(), phone: document.getElementById('eb_phone').value.trim(), createdAt: old ? old.createdAt : Date.now() })
         .then(function (ok) { done(ok, 'Saved'); });
+    } else if (f.id === 'eggCageForm') {
+      var cn = document.getElementById('ecg_name').value.trim(); if (!cn) return fail('Enter the cage name');
+      var cid = document.getElementById('ecg_id').value, cold = cid ? S.eggs.filter(function (x) { return x.id === cid; })[0] : null;
+      saveDoc('eggs', { id: cid || uid(), kind: 'cage', name: cn, createdAt: cold ? cold.createdAt : Date.now() }).then(function (ok) { done(ok, 'Saved'); });
     } else if (f.id === 'eggProdForm') {
       var pn = document.getElementById('epd_name').value.trim(); if (!pn) return fail('Enter the name');
       var pid = document.getElementById('epd_id').value, pold = pid ? S.eggs.filter(function (x) { return x.id === pid; })[0] : null;
