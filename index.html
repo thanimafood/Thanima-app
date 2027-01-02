@@ -960,7 +960,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   function vClose() {
     if (!OWNER) return '<div class="empty">Only the owner can see this.</div>';
     var d = S.date, es = S.entries.filter(function (e) { return e.date === d; }), sm = sums(es), exs = S.expenses.filter(function (x) { return x.date === d; }), ex = totalExp(exs);
-    var credit = sm.sale - sm['return'] - sm.payment, cash = sm.payment - ex, bills = es.filter(function (e) { return e.type === 'sale'; }).length;
+    var credit = creditRows(es).reduce(function (t, o) { return t + Math.max(0, o.credit); }, 0), cash = sm.payment - ex, bills = es.filter(function (e) { return e.type === 'sale'; }).length;
     var h = dateBar() + '<section class="dash14">' + dashTile('Sale', fmt(sm.sale), 'main') + dashTile('Cash received', fmt(sm.payment), 'ok') + dashTile('Credit', (credit < 0 ? '−' : '') + fmt(Math.abs(credit)), 'due') + dashTile('Return', fmt(sm['return']), 'ret') + dashTile('Expense', fmt(ex)) + dashTile('Bills', String(bills)) + '</section>';
     h += '<div class="cashline ' + (cash < 0 ? 'neg' : '') + '"><span>Cash in hand <i>(cash received − expense)</i></span><b class="num">' + (cash < 0 ? '−' : '') + fmt(Math.abs(cash)) + '</b></div>';
     var rows = [], nob = [], none = [];
@@ -1103,7 +1103,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     o.cash = o.paid + o.pay; o.credit = o.sale - o.ret - o.paid;
     return o;
   }
-  function eggStock() { var o = eggSum(S.eggs); return o.farm - o.broken - o.qty; }
+  function eggStock(d) { var o = eggSum(d ? S.eggs.filter(function (e) { return e.date <= d; }) : S.eggs); return o.farm - o.broken - o.qty; }
   function canEggRow(e) { return OWNER || (e.by && e.by === S.user) || (e.staffId && e.staffId === meStaffId()); }
   function eggRow(e) {
     var a = Number(e.amount) || 0, st = e.staffId ? staffName(e.staffId) : '', title, sub = '', amt = '';
@@ -1128,8 +1128,8 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var list = OWNER ? all : all.filter(function (e) { return canEggRow(e); }), sm = eggSum(OWNER ? all : list);
     var h = '<div class="sec" style="margin-top:0"><h1 class="page-title">🥚 Egg sale</h1><button class="btn sm" data-act="egg-back">← Today</button></div>' + dateBar();
     if (S.eggErr) h += '<div class="banner">Egg data cannot be read. Owner: add the "eggs" line in Firebase rules, then Publish.</div>';
-    h += '<section class="dash14">' + dashTile('Farm eggs today', qf(sm.farm), 'main') + dashTile('Sold today', qf(sm.qty), '') + dashTile('Egg stock', qf(eggStock()), eggStock() < 0 ? 'due' : 'ok') + dashTile('Egg sale', fmt(sm.sale), '') + (sm.ret ? dashTile('Returns', fmt(sm.ret), 'ret') : '') + dashTile('Cash received', fmt(sm.cash), 'ok') + dashTile('Credit', fmt(sm.credit), 'due') + (OWNER ? dashTile('Feed / cost', fmt(sm.cost), '') : '') + '</section>';
-    h += '<div class="hint muted sm" style="margin-bottom:8px">Stock = all eggs from farm − broken − sold. Egg entries never count in food sale, profit or cash in hand.</div>';
+    h += '<section class="dash14">' + dashTile('Farm eggs today', qf(sm.farm), 'main') + dashTile('Sold today', qf(sm.qty), '') + dashTile('Stock left (after this day’s sale)', qf(eggStock(d)), eggStock(d) < 0 ? 'due' : 'ok') + dashTile('Egg sale', fmt(sm.sale), '') + (sm.ret ? dashTile('Returns', fmt(sm.ret), 'ret') : '') + dashTile('Cash received', fmt(sm.cash), 'ok') + dashTile('Credit', fmt(sm.credit), 'due') + (OWNER ? dashTile('Feed / cost', fmt(sm.cost), '') : '') + '</section>';
+    h += '<div class="hint muted sm" style="margin-bottom:8px">Stock left = all eggs from farm − broken − sold, up to the date shown. Egg entries never count in food sale, profit or cash in hand.</div>';
     h += '<div class="actions-row"><button class="btn primary" data-act="egg-farm">+ Eggs from farm</button><button class="btn primary" data-act="egg-sale">+ Egg sale</button></div>';
     h += '<div class="actions-row"><button class="btn" data-act="egg-pay">+ Cash from buyer</button><button class="btn" data-act="egg-cost">+ Feed / cost</button></div>';
     h += '<div class="actions-row"><button class="btn" data-act="egg-buyers">👥 Buyers &amp; balance</button>' + (OWNER ? '<button class="btn" data-act="egg-prods">🥚 Egg products</button><button class="btn" data-act="egg-cages">🏠 Cages</button>' : '') + '</div>';
@@ -2195,7 +2195,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
   }
 
   /* ================= v14: simple branded layout, roles, More, My page, bill + UPI ================= */
-  var APP_VER = 'v3.4', LANG = 'en', THEME = 'auto';
+  var APP_VER = 'v3.6', LANG = 'en', THEME = 'auto';
   try { LANG = localStorage.getItem('thanima-lang') || 'en'; THEME = localStorage.getItem('thanima-theme') || 'auto'; } catch (e) { /* ignore */ }
   function applyTheme() { var de = document.documentElement; if (THEME === 'auto') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', THEME); }
   applyTheme();
@@ -2314,7 +2314,7 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
     var es = S.entries.filter(function (e) { return e.date === d && vs[e.shopId] && (!me || !e.staffId || e.staffId === me); }).sort(byDate).reverse();
     var exs = S.expenses.filter(function (x) { return x.date === d && (OWNER || !x.routeId || routeVisible(routeById(x.routeId) || { id: x.routeId }, d)); });
     var sm = sums(es), ex = totalExp(exs), cash = sm.payment - ex;
-    var credit = Math.max(0, sm.sale - sm['return'] - sm.payment), rec = 0;
+    var credit = creditRows(es).reduce(function (t, o) { return t + Math.max(0, o.credit); }, 0), rec = 0;
     visShops().forEach(function (s) { var b = balanceOf(s.id); if (b > 0) rec += b; });
     var wd = String(parse(d).getDay()), vr = visRoutes();
     var rts = S.pick[d] ? vr.filter(function (r) { return S.pick[d].indexOf(r.id) >= 0; }).sort(byName) : vr.filter(function (r) { return routeDue(r, d) || routeStat(r, d).w > 0 || runOf(r.id, d) || S.extra[r.id + '|' + d]; }).sort(byName);
@@ -3625,6 +3625,16 @@ a.btn.sent { background: var(--ok-bg); color: var(--ok); border-color: var(--ok)
       var shp0 = shopById(doc.shopId); if (shp0 && shp0.routeId) doc.routeId = shp0.routeId;
       var stv = document.getElementById('e_staff');
       if (stv && stv.value && (typ === 'sale' || typ === 'return' || typ === 'payment')) { doc.staffId = stv.value; S.lastSales = stv.value; }
+      var eL = lines.filter(function (l) { var it = itemById(l.i); return it && it.egg; });
+      if (eL.length && (typ === 'sale' || typ === 'return')) {
+        var fL = lines.filter(function (l) { return eL.indexOf(l) < 0; }), eA = r2(eL.reduce(function (a, l) { return a + (Number(l.q) || 0) * (Number(l.p) || 0); }, 0)), fA = r2(amt - eA), eb = shopById(doc.shopId);
+        var edoc = { id: uid(), kind: typ === 'sale' ? 'ssale' : 'sret', shopId: doc.shopId, buyer: eb ? eb.name : '', amount: eA, lines: eL, eggs: eL.reduce(function (a, l) { var it = itemById(l.i); return a + (Number(l.q) || 0) * (Number(it && it.pack) || 1); }, 0), date: doc.date, note: doc.note, staffId: eggMe(), by: S.user || '', createdAt: doc.createdAt + 10 };
+        var pr = saveDoc('eggs', edoc);
+        if (fA > 0.004 && fL.length) { doc.amount = fA; doc.lines = fL; pr = pr.then(function (ok) { return ok === false ? false : saveDoc('entries', doc); }); }
+        else if (fA > 0.004) { doc.amount = fA; delete doc.lines; pr = pr.then(function (ok) { return ok === false ? false : saveDoc('entries', doc); }); }
+        pr.then(function (ok) { done(ok, 'Egg ' + fmt(eA) + (fA > 0.004 ? ' + food ' + fmt(fA) : '') + ' saved'); });
+        return;
+      }
       saveDoc('entries', doc).then(function (ok) { done(ok, TYPES[typ].label + ' ' + fmt(amt) + ' Saved'); });
     } else if (f.id === 'shopForm') {
       var old = f.dataset.id ? shopById(f.dataset.id) : null, name = document.getElementById('s_name').value.trim();
